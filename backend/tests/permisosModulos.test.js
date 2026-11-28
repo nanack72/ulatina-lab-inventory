@@ -410,3 +410,116 @@ test('Permisos consistentes: solo Superadministrador es global; Director, Coordi
   });
   assert.equal(respSuperLab2.status, 200);
 });
+
+test('Endurecimiento de seguridad: catálogos exigen JWT, login limita longitud y errores no filtran migraciones', async (t) => {
+  // 1. sedesRoutes, categoriasRoutes y estadosRoutes exigen verificarToken
+  const authMock = {
+    verificarToken: (req, res, next) => {
+      if (req.headers.authorization !== 'Bearer token-valido') {
+        return res.status(401).json({ success: false, message: 'Debe iniciar sesión.' });
+      }
+      req.usuario = { idUsuario: 1, rol: 'Superadministrador' };
+      return next();
+    },
+  };
+
+  const sedesRouter = cargarEnVm(path.join(__dirname, '../src/routes/sedesRoutes.js'), {
+    '../middlewares/authMiddleware': authMock,
+    '../controllers/sedesController': {
+      obtenerSedes: (_req, res) => res.json({ success: true, data: [{ id_sede: 1 }] }),
+    },
+  });
+  const categoriasRouter = cargarEnVm(path.join(__dirname, '../src/routes/categoriasRoutes.js'), {
+    '../middlewares/authMiddleware': authMock,
+    '../controllers/categoriasController': {
+      obtenerCategorias: (_req, res) => res.json({ success: true, data: [{ id_categoria: 1 }] }),
+    },
+  });
+  const estadosRouter = cargarEnVm(path.join(__dirname, '../src/routes/estadosRoutes.js'), {
+    '../middlewares/authMiddleware': authMock,
+    '../controllers/estadosController': {
+      obtenerEstados: (_req, res) => res.json({ success: true, data: [{ id_estado: 1 }] }),
+    },
+  });
+
+  const app = express();
+  app.use('/api/sedes', sedesRouter);
+  app.use('/api/categorias', categoriasRouter);
+  app.use('/api/estados', estadosRouter);
+  const srv = http.createServer(app);
+  await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve) => srv.close(resolve)));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+
+  for (const ruta of ['/api/sedes', '/api/categorias', '/api/estados']) {
+    const sinToken = await fetch(`${base}${ruta}`);
+    assert.equal(sinToken.status, 401, `${ruta} debe rechazar sin JWT`);
+    const conToken = await fetch(`${base}${ruta}`, {
+      headers: { Authorization: 'Bearer token-valido' },
+    });
+    assert.equal(conToken.status, 200, `${ruta} debe responder 200 con JWT válido`);
+  }
+
+  // 2. login rechaza contraseñas > 72 bytes o correos > 254 chars con 401 genérico sin consultar BD
+  let consultasBd = 0;
+  const authCtrl = cargarEnVm(path.join(__dirname, '../src/controllers/authController.js'), {
+    '../config/database': {
+      query: async () => {
+        consultasBd += 1;
+        return { rows: [], rowCount: 0 };
+      },
+    },
+  });
+
+  for (const payload of [
+    { correo: 'admin@ulatina.net', contrasena: 'a'.repeat(73) },
+    { correo: `${'u'.repeat(250)}@ulatina.net`, contrasena: 'ClaveSegura2026!' },
+  ]) {
+    let statusCode = 200;
+    let body = null;
+    await authCtrl.login(
+      { body: payload },
+      {
+        status(c) {
+          statusCode = c;
+          return this;
+        },
+        json(d) {
+          body = d;
+          return this;
+        },
+      }
+    );
+    assert.equal(statusCode, 401);
+    assert.equal(body?.message, 'Credenciales inválidas');
+  }
+  assert.equal(consultasBd, 0, 'Payloads fuera de longitud no deben consultar la base de datos');
+
+  // 3. evidenciasController no expone nombres de archivos de migración ante 42703/42501
+  const evCtrlError = cargarEnVm(path.join(__dirname, '../src/controllers/evidenciasController.js'), {
+    '../config/database': {
+      query: async () => {
+        const err = new Error('column datos does not exist');
+        err.code = '42703';
+        throw err;
+      },
+    },
+  });
+  let evStatus = 200;
+  let evBody = null;
+  await evCtrlError.obtenerArchivoEvidencia(
+    { params: { id: '1' }, usuario: { idUsuario: 1, rol: 'Superadministrador' } },
+    {
+      status(c) {
+        evStatus = c;
+        return this;
+      },
+      json(d) {
+        evBody = d;
+        return this;
+      },
+    }
+  );
+  assert.equal(evStatus, 503);
+  assert.equal(/migraci[oó]n|010_|\.sql/i.test(evBody?.message || ''), false);
+});
