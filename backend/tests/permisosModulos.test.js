@@ -523,3 +523,156 @@ test('Endurecimiento de seguridad: catálogos exigen JWT, login limita longitud 
   assert.equal(evStatus, 503);
   assert.equal(/migraci[oó]n|010_|\.sql/i.test(evBody?.message || ''), false);
 });
+
+test('Roles en incidencias: Profesor reporta en su laboratorio sin cambiar estado; Consulta TI queda en solo lectura (PGlite)', async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+
+  await db.exec(`
+    CREATE TABLE sede(id_sede int PRIMARY KEY, nombre text);
+    CREATE TABLE laboratorio(id_laboratorio int PRIMARY KEY, id_sede int, codigo text, nombre text);
+    CREATE TABLE estado(id_estado int PRIMARY KEY, nombre text);
+    CREATE TABLE usuario(id_usuario int PRIMARY KEY, nombre_completo text);
+    CREATE TABLE usuario_sede(id_usuario_sede int PRIMARY KEY, id_usuario int, id_sede int);
+    CREATE TABLE usuario_laboratorio(id_usuario_sede int, id_sede int, id_laboratorio int);
+    CREATE TABLE equipo(
+      id_equipo int PRIMARY KEY,
+      id_laboratorio int,
+      id_estado int,
+      nombre text,
+      placa_institucional text,
+      eliminado_en timestamptz
+    );
+    CREATE TABLE incidencia_reporte(
+      id_incidencia serial PRIMARY KEY,
+      id_equipo int,
+      id_usuario_reporta int,
+      titulo text,
+      descripcion_falla text,
+      prioridad text,
+      estado_incidencia text,
+      fecha_reporte timestamptz DEFAULT CURRENT_TIMESTAMP
+    );
+
+    INSERT INTO sede VALUES (1, 'Heredia');
+    INSERT INTO laboratorio VALUES (1, 1, 'LAB-01', 'Lab 1'), (2, 1, 'LAB-02', 'Lab 2');
+    INSERT INTO estado VALUES (1, 'Operativo');
+    INSERT INTO usuario VALUES (10, 'Profesor Lab 1'), (11, 'Consulta TI');
+    INSERT INTO usuario_sede VALUES (1, 10, 1), (2, 11, 1);
+    INSERT INTO usuario_laboratorio VALUES (1, 1, 1), (2, 1, 1);
+    INSERT INTO equipo VALUES (100, 1, 1, 'Proyector Aula 1', 'PL-100', NULL), (200, 2, 1, 'PC Lab 2', 'PL-200', NULL);
+  `);
+
+  const pool = {
+    query: (sql, args) => db.query(sql, args),
+    connect: async () => ({
+      query: (sql, args) => db.query(sql.replace(/FOR (?:UPDATE|SHARE) OF [a-z, ]+/gi, ''), args),
+      release() {},
+    }),
+  };
+
+  const accesoEquipos = cargarEnVm(path.join(__dirname, '../src/utils/accesoEquipos.js'), {
+    '../config/database': pool,
+  });
+  const permisosMiddleware = cargarEnVm(
+    path.join(__dirname, '../src/middlewares/permisosMiddleware.js'),
+    { '../config/database': pool }
+  );
+  const incCtrl = cargarEnVm(path.join(__dirname, '../src/controllers/incidenciasController.js'), {
+    '../config/database': pool,
+    '../utils/accesoEquipos': accesoEquipos,
+  });
+  const incidenciasRouter = cargarEnVm(
+    path.join(__dirname, '../src/routes/incidenciasRoutes.js'),
+    {
+      '../controllers/incidenciasController': incCtrl,
+      '../middlewares/permisosMiddleware': permisosMiddleware,
+      '../middlewares/authMiddleware': {
+        verificarToken: (req, _res, next) => {
+          req.usuario = {
+            idUsuario: Number(req.headers['x-test-user']),
+            rol: String(req.headers['x-test-rol']),
+          };
+          next();
+        },
+      },
+    }
+  );
+
+  const app = express();
+  app.use(express.json());
+  app.use('/api/incidencias', incidenciasRouter);
+  const srv = http.createServer(app);
+  await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve) => srv.close(resolve)));
+  const base = `http://127.0.0.1:${srv.address().port}/api/incidencias`;
+
+  // 1. Profesor reporta incidencia en su laboratorio asignado -> 201
+  const profOk = await fetch(base, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-test-user': '10',
+      'x-test-rol': 'Profesor',
+    },
+    body: JSON.stringify({
+      id_equipo: 100,
+      titulo: 'Proyector sin señal HDMI',
+      descripcion_falla: 'El proyector no detecta señal en clase.',
+      prioridad: 'Alta',
+    }),
+  });
+  assert.equal(profOk.status, 201);
+  const creada = await profOk.json();
+  assert.equal(creada.data.estado_incidencia, 'Abierta');
+
+  // 2. Profesor NO puede reportar en laboratorio no asignado -> 403
+  const profLabAjeno = await fetch(base, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-test-user': '10',
+      'x-test-rol': 'Profesor',
+    },
+    body: JSON.stringify({
+      id_equipo: 200,
+      titulo: 'Falla en lab ajeno',
+      descripcion_falla: 'No asignado',
+      prioridad: 'Media',
+    }),
+  });
+  assert.equal(profLabAjeno.status, 403);
+
+  // 3. Profesor NO puede cambiar estado de incidencias -> 403
+  const profPatch = await fetch(`${base}/${creada.data.id_incidencia}/estado`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-test-user': '10',
+      'x-test-rol': 'Profesor',
+    },
+    body: JSON.stringify({ nuevo_estado: 'Resuelta' }),
+  });
+  assert.equal(profPatch.status, 403);
+
+  // 4. Consulta TI puede listar su laboratorio (200), pero NO reportar ni cambiar estado (403)
+  const tiGet = await fetch(base, {
+    headers: { 'x-test-user': '11', 'x-test-rol': 'Consulta TI' },
+  });
+  assert.equal(tiGet.status, 200);
+  const tiPost = await fetch(base, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-test-user': '11',
+      'x-test-rol': 'Consulta TI',
+    },
+    body: JSON.stringify({
+      id_equipo: 100,
+      titulo: 'Intento consulta',
+      descripcion_falla: 'Solo lectura',
+      prioridad: 'Baja',
+    }),
+  });
+  assert.equal(tiPost.status, 403);
+});

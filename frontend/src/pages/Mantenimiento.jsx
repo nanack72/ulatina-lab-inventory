@@ -19,9 +19,11 @@ import {
 } from '../services/mantenimientosService';
 import { obtenerEquipos } from '../services/equiposService';
 import { TIPOS_MANTENIMIENTO, ESTADOS_MANTENIMIENTO } from '../utils/mantenimiento';
+import { puedeGestionarMantenimientos } from '../utils/permisosUI';
 import '../styles/mantenimiento.css';
 
-export default function Mantenimiento({ token, soloAbiertosInicial = false }) {
+export default function Mantenimiento({ token, usuario, soloAbiertosInicial = false }) {
+  const puedeGestionar = puedeGestionarMantenimientos(usuario);
   const [soloAbiertos, setSoloAbiertos] = useState(soloAbiertosInicial);
   const [busqueda, setBusqueda] = useState(''),
     [tipo, setTipo] = useState(''),
@@ -95,17 +97,19 @@ export default function Mantenimiento({ token, soloAbiertosInicial = false }) {
         alActualizar={recargar}
         cargando={cargando}
       >
-        <button
-          type="button"
-          className="btn btn-lg btn-primario"
-          onClick={() => {
-            setMensaje('');
-            setRegistro(true);
-          }}
-        >
-          <Plus size={17} aria-hidden="true" />
-          Registrar mantenimiento
-        </button>
+        {puedeGestionar && (
+          <button
+            type="button"
+            className="btn btn-lg btn-primario"
+            onClick={() => {
+              setMensaje('');
+              setRegistro(true);
+            }}
+          >
+            <Plus size={17} aria-hidden="true" />
+            Registrar mantenimiento
+          </button>
+        )}
       </EncabezadoModulo>
       <Aviso error>{errorAccion || error}</Aviso>
       <Aviso>{mensaje}</Aviso>
@@ -161,6 +165,7 @@ export default function Mantenimiento({ token, soloAbiertosInicial = false }) {
           alSeleccionarEvidencias={setSeleccionado}
           alCambiarEstado={cambiarEstado}
           actualizandoId={actualizando}
+          puedeGestionar={puedeGestionar}
         />
         <PaginacionModulo
           pagina={datos?.pagina || pagina}
@@ -176,7 +181,7 @@ export default function Mantenimiento({ token, soloAbiertosInicial = false }) {
           cargando={cargando}
         />
       </section>
-      {registro && (
+      {registro && puedeGestionar && (
         <ModalRegistrarMantenimiento
           abierto
           alCerrar={() => setRegistro(false)}
@@ -197,6 +202,7 @@ export default function Mantenimiento({ token, soloAbiertosInicial = false }) {
           mantenimiento={seleccionado}
           alCerrar={() => setSeleccionado(null)}
           alSubirEvidencia={recargar}
+          puedeSubirEvidencia={puedeGestionar}
           token={token}
         />
       )}

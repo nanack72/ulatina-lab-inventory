@@ -18,6 +18,7 @@ export default function TablaMantenimientos({
   alSeleccionarEvidencias,
   alCambiarEstado,
   actualizandoId,
+  puedeGestionar = true,
 }) {
   if (cargando)
     return (
@@ -80,6 +81,10 @@ export default function TablaMantenimientos({
                     <Lock size={12} aria-hidden="true" />
                     <span>Completado</span>
                   </span>
+                ) : !puedeGestionar ? (
+                  <Insignia tono={TONO_ESTADO[m.estado_mantenimiento] || 'neutro'}>
+                    {m.estado_mantenimiento}
+                  </Insignia>
                 ) : (
                   <select
                     className={`mod-select-estado mod-insignia-${TONO_ESTADO[m.estado_mantenimiento] || 'neutro'}`}
