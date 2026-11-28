@@ -4,6 +4,7 @@ const router = express.Router();
 const {
   obtenerResumenGeneral,
   obtenerMantenimientosPorLaboratorio,
+  obtenerFallasFrecuentes,
   exportarExcel,
 } = require('../controllers/reportesController');
 
@@ -39,6 +40,9 @@ router.get(
   validarLaboratorioAsignado,
   obtenerMantenimientosPorLaboratorio
 );
+
+// GET /api/reportes/fallas-frecuentes
+router.get('/fallas-frecuentes', obtenerFallasFrecuentes);
 
 // GET /api/reportes/exportar-excel
 router.get('/exportar-excel', exportarExcel);
