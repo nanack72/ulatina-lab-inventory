@@ -145,18 +145,12 @@ const subirEvidencia = async (req, res) => {
         message: error.message,
       });
     }
-    if (error.code === '42703') {
+    if (error.code === '42703' || error.code === '42501') {
+      console.error('Error de esquema o permisos al guardar evidencia:', error.code, error.message);
       return res.status(503).json({
         success: false,
         message:
-          'Falta aplicar la migración 010_evidencias_en_bd.sql para almacenar evidencias en la base de datos.',
-      });
-    }
-    if (error.code === '42501') {
-      return res.status(503).json({
-        success: false,
-        message:
-          'Faltan permisos de base de datos para guardar evidencias. Verifique la migración 010.',
+          'El almacenamiento de evidencias no está disponible temporalmente. Contacte al administrador.',
       });
     }
     console.error('Error al subir evidencia:', error.message);
@@ -310,10 +304,11 @@ const obtenerArchivoEvidencia = async (req, res) => {
       });
     }
     if (error.code === '42703') {
+      console.error('Error de esquema al consultar evidencia:', error.code, error.message);
       return res.status(503).json({
         success: false,
         message:
-          'Falta aplicar la migración 010_evidencias_en_bd.sql para consultar evidencias en la base de datos.',
+          'El almacenamiento de evidencias no está disponible temporalmente. Contacte al administrador.',
       });
     }
     console.error('Error al abrir evidencia:', error.message);

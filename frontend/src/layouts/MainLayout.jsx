@@ -19,6 +19,7 @@ import Usuarios from '../pages/Usuarios';
 import Reportes from '../pages/Reportes';
 import Mantenimiento from '../pages/Mantenimiento';
 import Incidencias from '../pages/Incidencias';
+import { puedeVerReportes } from '../utils/permisosUI';
 
 // Van al final para que las reglas de teléfono pesen más que las de cada página.
 import '../styles/tablasMovil.css';
@@ -386,6 +387,10 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
 
     // REPORTES
     if (paginaActual === 'reportes') {
+      if (!puedeVerReportes(usuario)) {
+        return <Notificacion tipo="error">No tiene permisos para acceder a Reportes.</Notificacion>;
+      }
+
       return <Reportes token={token} usuario={usuario} />;
     }
 

@@ -410,3 +410,269 @@ test('Permisos consistentes: solo Superadministrador es global; Director, Coordi
   });
   assert.equal(respSuperLab2.status, 200);
 });
+
+test('Endurecimiento de seguridad: catálogos exigen JWT, login limita longitud y errores no filtran migraciones', async (t) => {
+  // 1. sedesRoutes, categoriasRoutes y estadosRoutes exigen verificarToken
+  const authMock = {
+    verificarToken: (req, res, next) => {
+      if (req.headers.authorization !== 'Bearer token-valido') {
+        return res.status(401).json({ success: false, message: 'Debe iniciar sesión.' });
+      }
+      req.usuario = { idUsuario: 1, rol: 'Superadministrador' };
+      return next();
+    },
+  };
+
+  const sedesRouter = cargarEnVm(path.join(__dirname, '../src/routes/sedesRoutes.js'), {
+    '../middlewares/authMiddleware': authMock,
+    '../controllers/sedesController': {
+      obtenerSedes: (_req, res) => res.json({ success: true, data: [{ id_sede: 1 }] }),
+    },
+  });
+  const categoriasRouter = cargarEnVm(path.join(__dirname, '../src/routes/categoriasRoutes.js'), {
+    '../middlewares/authMiddleware': authMock,
+    '../controllers/categoriasController': {
+      obtenerCategorias: (_req, res) => res.json({ success: true, data: [{ id_categoria: 1 }] }),
+    },
+  });
+  const estadosRouter = cargarEnVm(path.join(__dirname, '../src/routes/estadosRoutes.js'), {
+    '../middlewares/authMiddleware': authMock,
+    '../controllers/estadosController': {
+      obtenerEstados: (_req, res) => res.json({ success: true, data: [{ id_estado: 1 }] }),
+    },
+  });
+
+  const app = express();
+  app.use('/api/sedes', sedesRouter);
+  app.use('/api/categorias', categoriasRouter);
+  app.use('/api/estados', estadosRouter);
+  const srv = http.createServer(app);
+  await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve) => srv.close(resolve)));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+
+  for (const ruta of ['/api/sedes', '/api/categorias', '/api/estados']) {
+    const sinToken = await fetch(`${base}${ruta}`);
+    assert.equal(sinToken.status, 401, `${ruta} debe rechazar sin JWT`);
+    const conToken = await fetch(`${base}${ruta}`, {
+      headers: { Authorization: 'Bearer token-valido' },
+    });
+    assert.equal(conToken.status, 200, `${ruta} debe responder 200 con JWT válido`);
+  }
+
+  // 2. login rechaza contraseñas > 72 bytes o correos > 254 chars con 401 genérico sin consultar BD
+  let consultasBd = 0;
+  const authCtrl = cargarEnVm(path.join(__dirname, '../src/controllers/authController.js'), {
+    '../config/database': {
+      query: async () => {
+        consultasBd += 1;
+        return { rows: [], rowCount: 0 };
+      },
+    },
+  });
+
+  for (const payload of [
+    { correo: 'admin@ulatina.net', contrasena: 'a'.repeat(73) },
+    { correo: `${'u'.repeat(250)}@ulatina.net`, contrasena: 'ClaveSegura2026!' },
+  ]) {
+    let statusCode = 200;
+    let body = null;
+    await authCtrl.login(
+      { body: payload },
+      {
+        status(c) {
+          statusCode = c;
+          return this;
+        },
+        json(d) {
+          body = d;
+          return this;
+        },
+      }
+    );
+    assert.equal(statusCode, 401);
+    assert.equal(body?.message, 'Credenciales inválidas');
+  }
+  assert.equal(consultasBd, 0, 'Payloads fuera de longitud no deben consultar la base de datos');
+
+  // 3. evidenciasController no expone nombres de archivos de migración ante 42703/42501
+  const evCtrlError = cargarEnVm(path.join(__dirname, '../src/controllers/evidenciasController.js'), {
+    '../config/database': {
+      query: async () => {
+        const err = new Error('column datos does not exist');
+        err.code = '42703';
+        throw err;
+      },
+    },
+  });
+  let evStatus = 200;
+  let evBody = null;
+  await evCtrlError.obtenerArchivoEvidencia(
+    { params: { id: '1' }, usuario: { idUsuario: 1, rol: 'Superadministrador' } },
+    {
+      status(c) {
+        evStatus = c;
+        return this;
+      },
+      json(d) {
+        evBody = d;
+        return this;
+      },
+    }
+  );
+  assert.equal(evStatus, 503);
+  assert.equal(/migraci[oó]n|010_|\.sql/i.test(evBody?.message || ''), false);
+});
+
+test('Roles en incidencias: Profesor reporta en su laboratorio sin cambiar estado; Consulta TI queda en solo lectura (PGlite)', async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+
+  await db.exec(`
+    CREATE TABLE sede(id_sede int PRIMARY KEY, nombre text);
+    CREATE TABLE laboratorio(id_laboratorio int PRIMARY KEY, id_sede int, codigo text, nombre text);
+    CREATE TABLE estado(id_estado int PRIMARY KEY, nombre text);
+    CREATE TABLE usuario(id_usuario int PRIMARY KEY, nombre_completo text);
+    CREATE TABLE usuario_sede(id_usuario_sede int PRIMARY KEY, id_usuario int, id_sede int);
+    CREATE TABLE usuario_laboratorio(id_usuario_sede int, id_sede int, id_laboratorio int);
+    CREATE TABLE equipo(
+      id_equipo int PRIMARY KEY,
+      id_laboratorio int,
+      id_estado int,
+      nombre text,
+      placa_institucional text,
+      eliminado_en timestamptz
+    );
+    CREATE TABLE incidencia_reporte(
+      id_incidencia serial PRIMARY KEY,
+      id_equipo int,
+      id_usuario_reporta int,
+      titulo text,
+      descripcion_falla text,
+      prioridad text,
+      estado_incidencia text,
+      fecha_reporte timestamptz DEFAULT CURRENT_TIMESTAMP
+    );
+
+    INSERT INTO sede VALUES (1, 'Heredia');
+    INSERT INTO laboratorio VALUES (1, 1, 'LAB-01', 'Lab 1'), (2, 1, 'LAB-02', 'Lab 2');
+    INSERT INTO estado VALUES (1, 'Operativo');
+    INSERT INTO usuario VALUES (10, 'Profesor Lab 1'), (11, 'Consulta TI');
+    INSERT INTO usuario_sede VALUES (1, 10, 1), (2, 11, 1);
+    INSERT INTO usuario_laboratorio VALUES (1, 1, 1), (2, 1, 1);
+    INSERT INTO equipo VALUES (100, 1, 1, 'Proyector Aula 1', 'PL-100', NULL), (200, 2, 1, 'PC Lab 2', 'PL-200', NULL);
+  `);
+
+  const pool = {
+    query: (sql, args) => db.query(sql, args),
+    connect: async () => ({
+      query: (sql, args) => db.query(sql.replace(/FOR (?:UPDATE|SHARE) OF [a-z, ]+/gi, ''), args),
+      release() {},
+    }),
+  };
+
+  const accesoEquipos = cargarEnVm(path.join(__dirname, '../src/utils/accesoEquipos.js'), {
+    '../config/database': pool,
+  });
+  const permisosMiddleware = cargarEnVm(
+    path.join(__dirname, '../src/middlewares/permisosMiddleware.js'),
+    { '../config/database': pool }
+  );
+  const incCtrl = cargarEnVm(path.join(__dirname, '../src/controllers/incidenciasController.js'), {
+    '../config/database': pool,
+    '../utils/accesoEquipos': accesoEquipos,
+  });
+  const incidenciasRouter = cargarEnVm(
+    path.join(__dirname, '../src/routes/incidenciasRoutes.js'),
+    {
+      '../controllers/incidenciasController': incCtrl,
+      '../middlewares/permisosMiddleware': permisosMiddleware,
+      '../middlewares/authMiddleware': {
+        verificarToken: (req, _res, next) => {
+          req.usuario = {
+            idUsuario: Number(req.headers['x-test-user']),
+            rol: String(req.headers['x-test-rol']),
+          };
+          next();
+        },
+      },
+    }
+  );
+
+  const app = express();
+  app.use(express.json());
+  app.use('/api/incidencias', incidenciasRouter);
+  const srv = http.createServer(app);
+  await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve) => srv.close(resolve)));
+  const base = `http://127.0.0.1:${srv.address().port}/api/incidencias`;
+
+  // 1. Profesor reporta incidencia en su laboratorio asignado -> 201
+  const profOk = await fetch(base, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-test-user': '10',
+      'x-test-rol': 'Profesor',
+    },
+    body: JSON.stringify({
+      id_equipo: 100,
+      titulo: 'Proyector sin señal HDMI',
+      descripcion_falla: 'El proyector no detecta señal en clase.',
+      prioridad: 'Alta',
+    }),
+  });
+  assert.equal(profOk.status, 201);
+  const creada = await profOk.json();
+  assert.equal(creada.data.estado_incidencia, 'Abierta');
+
+  // 2. Profesor NO puede reportar en laboratorio no asignado -> 403
+  const profLabAjeno = await fetch(base, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-test-user': '10',
+      'x-test-rol': 'Profesor',
+    },
+    body: JSON.stringify({
+      id_equipo: 200,
+      titulo: 'Falla en lab ajeno',
+      descripcion_falla: 'No asignado',
+      prioridad: 'Media',
+    }),
+  });
+  assert.equal(profLabAjeno.status, 403);
+
+  // 3. Profesor NO puede cambiar estado de incidencias -> 403
+  const profPatch = await fetch(`${base}/${creada.data.id_incidencia}/estado`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-test-user': '10',
+      'x-test-rol': 'Profesor',
+    },
+    body: JSON.stringify({ nuevo_estado: 'Resuelta' }),
+  });
+  assert.equal(profPatch.status, 403);
+
+  // 4. Consulta TI puede listar su laboratorio (200), pero NO reportar ni cambiar estado (403)
+  const tiGet = await fetch(base, {
+    headers: { 'x-test-user': '11', 'x-test-rol': 'Consulta TI' },
+  });
+  assert.equal(tiGet.status, 200);
+  const tiPost = await fetch(base, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-test-user': '11',
+      'x-test-rol': 'Consulta TI',
+    },
+    body: JSON.stringify({
+      id_equipo: 100,
+      titulo: 'Intento consulta',
+      descripcion_falla: 'Solo lectura',
+      prioridad: 'Baja',
+    }),
+  });
+  assert.equal(tiPost.status, 403);
+});
