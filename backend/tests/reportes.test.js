@@ -103,7 +103,7 @@ test('Resumen general clasifica estados correctamente sin contar "No operativo" 
   assert.strictEqual(res.body.data.mantenimientos.total, 2);
 });
 
-test('Exportación Excel: 3 hojas (Inventario, Mantenimientos, Incidencias), filtros, RBAC y rendimiento < 5 s (PGlite)', async (t) => {
+test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimiento < 5 s (PGlite)', async (t) => {
   const db = new PGlite();
   t.after(() => db.close());
 
@@ -230,7 +230,7 @@ test('Exportación Excel: 3 hojas (Inventario, Mantenimientos, Incidencias), fil
     assert.strictEqual(resp.bodyJson?.success, false);
   }
 
-  // 2. Sin filtros: 3 hojas completas (Inventario excluye equipo eliminado)
+  // 2. Sin filtros: 4 hojas completas (Inventario y Fallas frecuentes excluyen equipo eliminado)
   const completo = await ejecutarExcel({});
   assert.strictEqual(completo.codigo, 200);
   assert.ok(
@@ -242,11 +242,94 @@ test('Exportación Excel: 3 hojas (Inventario, Mantenimientos, Incidencias), fil
   await libroCompleto.xlsx.load(completo.buffer);
   assert.deepStrictEqual(
     libroCompleto.worksheets.map((h) => h.name),
-    ['Inventario', 'Mantenimientos', 'Incidencias']
+    ['Inventario', 'Mantenimientos', 'Incidencias', 'Fallas frecuentes']
   );
   assert.strictEqual(libroCompleto.getWorksheet('Inventario').actualRowCount - 1, 2);
   assert.strictEqual(libroCompleto.getWorksheet('Mantenimientos').actualRowCount - 1, 3);
   assert.strictEqual(libroCompleto.getWorksheet('Incidencias').actualRowCount - 1, 3);
+  assert.strictEqual(libroCompleto.getWorksheet('Fallas frecuentes').actualRowCount - 1, 2);
+  // PC Heredia tiene 1 correctivo + 2 incidencias = 3 fallas (recurrente: Sí)
+  assert.strictEqual(
+    libroCompleto.getWorksheet('Fallas frecuentes').getRow(2).getCell(3).value,
+    'PL-H1'
+  );
+  assert.strictEqual(libroCompleto.getWorksheet('Fallas frecuentes').getRow(2).getCell(9).value, 3);
+  assert.strictEqual(
+    libroCompleto.getWorksheet('Fallas frecuentes').getRow(2).getCell(10).value,
+    'Sí'
+  );
+
+  // 2b. Endpoint obtenerFallasFrecuentes (RF26 / RU10): exactitud de conteos, filtros y RBAC
+  const ejecutarFallas = async (query, usuario = { idUsuario: 1, rol: 'Superadministrador' }) => {
+    let codigo = 200;
+    let body = null;
+    await moduloCtrl.exports.obtenerFallasFrecuentes(
+      { query, usuario },
+      {
+        status(c) {
+          codigo = c;
+          return this;
+        },
+        json(d) {
+          body = d;
+          return this;
+        },
+      }
+    );
+    return { codigo, body };
+  };
+
+  // Agregar incidencia descartada para verificar que NO infla el conteo de fallas reales
+  await db.exec(`
+    INSERT INTO incidencia_reporte VALUES
+      (4, 2, 1, '2026-11-22 10:00:00-06', 'Falsa alarma', 'No era falla', 'Baja', 'Descartada');
+  `);
+
+  const fallasGlobal = await ejecutarFallas({});
+  assert.strictEqual(fallasGlobal.codigo, 200);
+  assert.strictEqual(fallasGlobal.body.data.resumen.total_fallas, 4);
+  assert.strictEqual(fallasGlobal.body.data.resumen.total_correctivos, 1);
+  assert.strictEqual(fallasGlobal.body.data.resumen.total_incidencias, 3);
+  assert.strictEqual(fallasGlobal.body.data.resumen.equipos_recurrentes, 1);
+  assert.strictEqual(fallasGlobal.body.data.por_equipo[0].placa_institucional, 'PL-H1');
+  assert.strictEqual(fallasGlobal.body.data.por_equipo[0].total_fallas, 3);
+  assert.strictEqual(fallasGlobal.body.data.por_equipo[0].recurrente, true);
+  assert.strictEqual(fallasGlobal.body.data.por_equipo[1].placa_institucional, 'PL-S1');
+  assert.strictEqual(fallasGlobal.body.data.por_equipo[1].total_fallas, 1);
+  assert.strictEqual(fallasGlobal.body.data.por_laboratorio[0].codigo, 'HER-01');
+  assert.strictEqual(fallasGlobal.body.data.por_laboratorio[0].total_fallas, 3);
+
+  // Filtrado por fechas en noviembre: excluye la incidencia vieja de octubre en Heredia
+  const fallasNov = await ejecutarFallas({
+    id_sede: '1',
+    id_laboratorio: '1',
+    fecha_desde: '2026-11-01',
+    fecha_hasta: '2026-11-30',
+  });
+  assert.strictEqual(fallasNov.codigo, 200);
+  assert.strictEqual(fallasNov.body.data.resumen.total_fallas, 2);
+  assert.strictEqual(fallasNov.body.data.por_equipo.length, 1);
+  assert.strictEqual(fallasNov.body.data.por_equipo[0].correctivos, 1);
+  assert.strictEqual(fallasNov.body.data.por_equipo[0].incidencias, 1);
+
+  // Técnico asignado solo a Lab 1 no puede ver fallas de Lab 2
+  const fallasTecnico = await ejecutarFallas(
+    { id_laboratorio: '2' },
+    { idUsuario: 2, rol: 'Tecnico' }
+  );
+  assert.strictEqual(fallasTecnico.codigo, 200);
+  assert.strictEqual(fallasTecnico.body.data.resumen.total_fallas, 0);
+  assert.strictEqual(fallasTecnico.body.data.por_equipo.length, 0);
+
+  // Rango inválido rechazado con 400
+  const fallasInvalido = await ejecutarFallas({
+    fecha_desde: '2026-11-28',
+    fecha_hasta: '2026-11-01',
+  });
+  assert.strictEqual(fallasInvalido.codigo, 400);
+
+  // Limpiar incidencia descartada antes de las aserciones existentes de filtrado
+  await db.exec(`DELETE FROM incidencia_reporte WHERE id_incidencia = 4;`);
 
   // 3. Con filtros de sede, laboratorio y fechas: respeta filtros en las 3 hojas
   const filtrado = await ejecutarExcel({
@@ -314,7 +397,8 @@ test('Exportación Excel: 3 hojas (Inventario, Mantenimientos, Incidencias), fil
   assert.strictEqual(libroMasivo.getWorksheet('Inventario').actualRowCount - 1, 300);
   assert.strictEqual(libroMasivo.getWorksheet('Mantenimientos').actualRowCount - 1, 400);
   assert.strictEqual(libroMasivo.getWorksheet('Incidencias').actualRowCount - 1, 300);
-  console.log(`[RNF05] Exportación Excel de 1000 registros (3 hojas): ${duracionMs} ms`);
+  assert.strictEqual(libroMasivo.getWorksheet('Fallas frecuentes').actualRowCount - 1, 300);
+  console.log(`[RNF05] Exportación Excel de 1000 registros (4 hojas): ${duracionMs} ms`);
 });
 
 async function obtenerTokenAdmin() {

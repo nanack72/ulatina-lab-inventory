@@ -23,6 +23,7 @@ export default function ModalVerEvidencias({
   abierto,
   alCerrar,
   alSubirEvidencia,
+  puedeSubirEvidencia = true,
   token,
 }) {
   const [ampliada, setAmpliada] = useState(null),
@@ -182,7 +183,7 @@ export default function ModalVerEvidencias({
             />
           </>
         )}
-        {!ordenFinalizada && (
+        {!ordenFinalizada && puedeSubirEvidencia && (
           <form className="mod-formulario mant-evidencias-subir" onSubmit={manejarSubida}>
             <h3 className="mant-evidencia-titulo">
               <Upload size={16} aria-hidden="true" />

@@ -51,6 +51,39 @@ export async function consultarMantenimientosPorLaboratorio(idLaboratorio, token
 }
 
 /**
+ * Consulta las métricas de fallas frecuentes por equipo y laboratorio (RF26).
+ */
+export async function consultarFallasFrecuentes(token, filtros = {}, signal) {
+  const params = new URLSearchParams();
+
+  if (filtros?.id_sede) params.set('id_sede', String(filtros.id_sede));
+  if (filtros?.id_laboratorio) params.set('id_laboratorio', String(filtros.id_laboratorio));
+  if (filtros?.fecha_desde) params.set('fecha_desde', String(filtros.fecha_desde));
+  if (filtros?.fecha_hasta) params.set('fecha_hasta', String(filtros.fecha_hasta));
+
+  const query = params.toString();
+  const respuesta = await fetch(`${API_URL}/fallas-frecuentes${query ? `?${query}` : ''}`, {
+    signal,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/json',
+    },
+  });
+
+  const resultado = await respuesta.json().catch(() => null);
+
+  if (!respuesta.ok || resultado?.success !== true) {
+    const error = new Error(
+      resultado?.message || 'Error al consultar las métricas de fallas frecuentes'
+    );
+    error.status = respuesta.status;
+    throw error;
+  }
+
+  return resultado.data;
+}
+
+/**
  * Descarga el archivo de reporte consolidado en formato Excel (.xlsx).
  * Procesa la respuesta binaria como Blob y genera la descarga nativa.
  * Respeta los filtros opcionales de sede, laboratorio y rango de fechas.

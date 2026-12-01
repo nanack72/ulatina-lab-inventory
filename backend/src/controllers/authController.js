@@ -45,6 +45,15 @@ const login = async (req, res) => {
     });
   }
 
+  const correoLimpio = correo.trim();
+  if (correoLimpio.length > 254 || Buffer.byteLength(contrasena, 'utf8') > 72) {
+    await bcrypt.compare('contrasena-invalida', HASH_FICTICIO);
+    return res.status(401).json({
+      success: false,
+      message: 'Credenciales inválidas',
+    });
+  }
+
   try {
     // Obtener los datos actuales del usuario y su permiso.
     const query = `
@@ -66,7 +75,7 @@ const login = async (req, res) => {
             LIMIT 1
         `;
 
-    const resultado = await pool.query(query, [correo.trim()]);
+    const resultado = await pool.query(query, [correoLimpio]);
 
     const usuario = resultado.rows[0];
 
