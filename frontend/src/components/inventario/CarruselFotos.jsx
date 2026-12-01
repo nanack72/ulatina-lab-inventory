@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2, X, Trash2, Images } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Maximize2, X, Trash2, Images } from 'lucide-react';
 import { cargarImagen } from '../../services/fotosEquipoService';
 
 function Foto({ idEquipo, foto, token, cargar }) {
@@ -164,24 +164,26 @@ export default function CarruselFotos({
     >
       <div className="foto-escenario">
         <div className="foto-controles">
-          <button
-            type="button"
-            className="foto-anterior"
-            aria-label="Foto anterior"
-            disabled={fotos.length < 2}
-            onClick={() => avanzar(-1)}
-          >
-            <ChevronLeft aria-hidden="true" size={22} />
-          </button>
-          <button
-            type="button"
-            className="foto-siguiente"
-            aria-label="Foto siguiente"
-            disabled={fotos.length < 2}
-            onClick={() => avanzar(1)}
-          >
-            <ChevronRight aria-hidden="true" size={22} />
-          </button>
+          {fotos.length > 1 && (
+            <>
+              <button
+                type="button"
+                className="foto-anterior"
+                aria-label="Foto anterior"
+                onClick={() => avanzar(-1)}
+              >
+                <ChevronLeft aria-hidden="true" size={20} />
+              </button>
+              <button
+                type="button"
+                className="foto-siguiente"
+                aria-label="Foto siguiente"
+                onClick={() => avanzar(1)}
+              >
+                <ChevronRight aria-hidden="true" size={20} />
+              </button>
+            </>
+          )}
           <button
             ref={ampliar}
             type="button"
@@ -241,8 +243,7 @@ export default function CarruselFotos({
           {actual + 1} / {fotos.length}
         </span>
       </div>
-      <p className="foto-nombre">{fotoActual.nombre_archivo}</p>
-      <div className="foto-pie">
+      {fotos.length > 1 && (
         <nav className="foto-indicadores" aria-label="Elegir foto">
           {fotos
             .map((foto, i) => ({ foto, i }))
@@ -259,6 +260,11 @@ export default function CarruselFotos({
               </button>
             ))}
         </nav>
+      )}
+      <div className="foto-pie">
+        <p className="foto-nombre" title={fotoActual.nombre_archivo}>
+          {fotoActual.nombre_archivo}
+        </p>
         <button type="button" className="foto-ver-todas" onClick={verTodas}>
           <Images size={16} aria-hidden="true" />
           Ver todas ({fotos.length})
@@ -305,18 +311,24 @@ export default function CarruselFotos({
         </div>
         {puedeEliminar && (
           <div className="foto-seleccion-barra">
-            <button
-              type="button"
-              disabled={ocupado}
-              onClick={() =>
-                setSeleccion(
-                  seleccionadas.length === fotos.length ? [] : fotos.map((f) => f.id_foto)
-                )
-              }
-            >
-              {seleccionadas.length === fotos.length ? 'Quitar selección' : 'Seleccionar todas'}
-            </button>
-            <span role="status">{seleccionadas.length} seleccionadas</span>
+            <label className="foto-seleccionar-todas">
+              <input
+                type="checkbox"
+                checked={fotos.length > 0 && seleccionadas.length === fotos.length}
+                disabled={ocupado}
+                onChange={() =>
+                  setSeleccion(
+                    seleccionadas.length === fotos.length ? [] : fotos.map((f) => f.id_foto)
+                  )
+                }
+              />
+              Seleccionar todas
+            </label>
+            <span role="status">
+              {seleccionadas.length
+                ? `${seleccionadas.length} ${seleccionadas.length === 1 ? 'seleccionada' : 'seleccionadas'}`
+                : 'Ninguna seleccionada'}
+            </span>
             <button
               type="button"
               className="foto-eliminar-seleccion"
@@ -327,7 +339,9 @@ export default function CarruselFotos({
               }}
             >
               <Trash2 size={16} aria-hidden="true" />
-              Eliminar seleccionadas
+              <span>
+                Eliminar seleccionadas{seleccionadas.length ? ` (${seleccionadas.length})` : ''}
+              </span>
             </button>
           </div>
         )}
@@ -335,22 +349,27 @@ export default function CarruselFotos({
           <div className="foto-mosaico">
             {miniaturas.map((foto, i) => {
               const posicion = paginaActual * 9 + i;
+              const marcada = seleccion.includes(foto.id_foto);
               return (
-                <div
-                  className="foto-miniatura foto-tarjeta"
-                  key={foto.id_foto}
-                  data-seleccionada={seleccion.includes(foto.id_foto)}
-                >
-                  <Foto idEquipo={idEquipo} foto={foto} token={token} cargar />
-                  <span>
-                    {posicion + 1}. {foto.nombre_archivo}
-                  </span>
-                  <div className="foto-tarjeta-acciones">
+                <article className="foto-card" key={foto.id_foto} data-seleccionada={marcada}>
+                  <div className="foto-card-imagen">
+                    <button
+                      type="button"
+                      className="foto-card-ampliar"
+                      title="Ampliar"
+                      aria-label={`Ampliar foto ${posicion + 1}: ${foto.nombre_archivo}`}
+                      onClick={() => setAmpliada(foto)}
+                    >
+                      <Foto idEquipo={idEquipo} foto={foto} token={token} cargar />
+                      <span className="foto-card-lupa" aria-hidden="true">
+                        <Maximize2 size={15} />
+                      </span>
+                    </button>
                     {puedeEliminar && (
-                      <label>
+                      <label className="foto-card-marca" title="Seleccionar para eliminar">
                         <input
                           type="checkbox"
-                          checked={seleccion.includes(foto.id_foto)}
+                          checked={marcada}
                           disabled={ocupado}
                           aria-label={`Seleccionar foto ${posicion + 1}: ${foto.nombre_archivo}`}
                           onChange={(e) =>
@@ -361,27 +380,26 @@ export default function CarruselFotos({
                             )
                           }
                         />
-                        Seleccionar
+                        <Check size={14} aria-hidden="true" />
                       </label>
                     )}
+                    <span className="foto-card-numero" aria-hidden="true">
+                      {posicion + 1}
+                    </span>
+                  </div>
+                  <div className="foto-card-pie">
+                    <span title={foto.nombre_archivo}>{foto.nombre_archivo}</span>
                     <button
                       type="button"
-                      aria-label={`Ampliar foto ${posicion + 1}: ${foto.nombre_archivo}`}
-                      onClick={() => setAmpliada(foto)}
-                    >
-                      <Maximize2 size={16} aria-hidden="true" />
-                      Ampliar
-                    </button>
-                    <button
-                      type="button"
-                      className="foto-ir-carrusel"
+                      className="foto-card-carrusel"
+                      title="Ver en el carrusel"
                       aria-label={`Ver foto ${posicion + 1} en el carrusel`}
                       onClick={() => elegirFoto(posicion)}
                     >
                       <ChevronRight size={16} aria-hidden="true" />
                     </button>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>

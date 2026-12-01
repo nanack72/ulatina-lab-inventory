@@ -11,7 +11,8 @@
     "dev": "node --watch src/app.js",
     "test": "node --test",
     "seed:heredia": "node scripts/seedEquiposHeredia.js",
-    "rotar:contrasena": "node scripts/rotarContrasena.js"
+    "rotar:contrasena": "node scripts/rotarContrasena.js",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
@@ -40,6 +41,9 @@
     }
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.16"
+    "@electric-sql/pglite": "^0.5.16",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0"
   }
 }

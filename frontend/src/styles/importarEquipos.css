@@ -282,20 +282,6 @@
   font-size: var(--fs-md);
 }
 
-.imp-carga input::file-selector-button {
-  margin-right: 12px;
-  padding: 0 16px;
-  height: var(--alto-md);
-  border: 1px solid var(--verde);
-  border-radius: var(--radio-sm);
-  background: var(--verde);
-  color: var(--blanco);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .imp-dialogo .imp-carga p {
   margin: 0;
   color: var(--texto-suave);
@@ -836,7 +822,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #205c49;
+  color: var(--verde);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;

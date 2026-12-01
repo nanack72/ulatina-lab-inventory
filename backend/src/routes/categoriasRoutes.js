@@ -1,9 +1,11 @@
 const express = require('express');
 const router = express.Router();
-
-const { obtenerCategorias } = require('../controllers/categoriasController');
 const { verificarToken } = require('../middlewares/authMiddleware');
 
-router.get('/', verificarToken, obtenerCategorias);
+const { obtenerCategorias } = require('../controllers/categoriasController');
+
+// Los catálogos solo se entregan a sesiones iniciadas.
+router.use(verificarToken);
+router.get('/', obtenerCategorias);
 
 module.exports = router;

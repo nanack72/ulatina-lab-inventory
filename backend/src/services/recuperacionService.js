@@ -83,7 +83,7 @@ async function solicitarRecuperacion(pool, correo, opciones = {}) {
   const minutosExpiracion = obtenerMinutosExpiracion();
 
   const cliente = await pool.connect();
-  let idRecuperacion = null;
+  let idRecuperacion;
   let enTransaccion = false;
 
   try {

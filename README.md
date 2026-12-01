@@ -33,6 +33,7 @@ React, Vite y CSS propio en el frontend. Node.js y Express en el backend. Postgr
 Desde la raíz del repositorio:
 
 ```sh
+npm --prefix backend run lint
 npm --prefix backend test
 npm --prefix frontend test
 npm --prefix frontend run lint

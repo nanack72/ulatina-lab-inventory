@@ -130,7 +130,7 @@
 }
 
 .registro-requerido {
-  color: #b34343;
+  color: var(--peligro);
 }
 
 .registro-campo input,
@@ -352,7 +352,7 @@
 }
 
 .registro-requerido {
-  color: #b34343;
+  color: var(--peligro);
   font-weight: 700;
 }
 

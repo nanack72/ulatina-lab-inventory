@@ -497,6 +497,9 @@ test('Endurecimiento de seguridad: catálogos exigen JWT, login limita longitud 
 
   // 3. evidenciasController no expone nombres de archivos de migración ante 42703/42501
   const evCtrlError = cargarEnVm(path.join(__dirname, '../src/controllers/evidenciasController.js'), {
+    '../utils/accesoEquipos': {
+      verificarAccesoEquipo: async () => false,
+    },
     '../config/database': {
       query: async () => {
         const err = new Error('column datos does not exist');
