@@ -504,7 +504,7 @@ export default function Configuracion({ token, soloRoles = false }) {
                   <span>Entiendo que esta eliminación es permanente y deseo continuar.</span>
                 </label>
 
-                <div className="cfg-modal-acciones">
+                <div className="cfg-modal-acciones mod-acciones">
                   <button
                     type="button"
                     className="btn btn-secundario"
@@ -533,9 +533,16 @@ export default function Configuracion({ token, soloRoles = false }) {
                       key={campo}
                       className={tipo === 'booleano' ? 'cfg-campo cfg-campo-casilla' : 'cfg-campo'}
                     >
-                      <span>
+                      <span className="mod-etiqueta">
                         {titulo}
-                        {obligatorio ? ' *' : ''}
+                        {obligatorio && (
+                          <>
+                            {' '}
+                            <span className="mod-requerido" aria-hidden="true">
+                              *
+                            </span>
+                          </>
+                        )}
                       </span>
 
                       {tipo === 'booleano' ? (
@@ -610,7 +617,7 @@ export default function Configuracion({ token, soloRoles = false }) {
                   ))}
                 </fieldset>
 
-                <div className="cfg-modal-acciones">
+                <div className="cfg-modal-acciones mod-acciones">
                   <button
                     type="button"
                     className="btn btn-secundario"

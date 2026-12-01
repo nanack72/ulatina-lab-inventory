@@ -24,9 +24,7 @@ export default function BajaUsuario({ usuario, usuarios = [], token, onCerrar, o
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState('');
   const [confirmado, setConfirmado] = useState(false);
-  const [ordenesAbiertas, setOrdenesAbiertas] = useState(
-    Number(usuario?.ordenes_abiertas) || 0
-  );
+  const [ordenesAbiertas, setOrdenesAbiertas] = useState(Number(usuario?.ordenes_abiertas) || 0);
   const [idTecnicoSustituto, setIdTecnicoSustituto] = useState('');
 
   const requiereReasignacion = ordenesAbiertas > 0;
@@ -49,7 +47,9 @@ export default function BajaUsuario({ usuario, usuarios = [], token, onCerrar, o
     evento.preventDefault();
     if (enviandoRef.current || !confirmado) return;
     if (requiereReasignacion && !idTecnicoSustituto) {
-      setError('Seleccione un usuario activo y autorizado para reasignar las órdenes abiertas (RN15).');
+      setError(
+        'Seleccione un usuario activo y autorizado para reasignar las órdenes abiertas (RN15).'
+      );
       return;
     }
     enviandoRef.current = true;
@@ -89,11 +89,10 @@ export default function BajaUsuario({ usuario, usuarios = [], token, onCerrar, o
       }}
     >
       <h2 id="usu-baja-titulo">¿Dar de baja a este usuario?</h2>
-      <p>
+      <div className="usu-baja-cuenta">
         <strong>{usuario.nombre_completo}</strong>
-        <br />
-        {usuario.correo_institucional}
-      </p>
+        <span>{usuario.correo_institucional}</span>
+      </div>
       <p id="usu-baja-descripcion">
         Si no tiene actividad registrada, la cuenta se eliminará permanentemente. Si tiene
         actividad, se desactivará y se conservarán sus historiales. Una cuenta desactivada no puede
@@ -108,25 +107,29 @@ export default function BajaUsuario({ usuario, usuarios = [], token, onCerrar, o
       <form onSubmit={confirmar}>
         {requiereReasignacion && (
           <label className="cfg-campo">
-            <span>
-              Reasignar {ordenesAbiertas === 1 ? '1 orden abierta' : `${ordenesAbiertas} órdenes abiertas`} a *
+            <span className="mod-etiqueta">
+              Reasignar{' '}
+              {ordenesAbiertas === 1 ? '1 orden abierta' : `${ordenesAbiertas} órdenes abiertas`} a{' '}
+              <span className="mod-requerido" aria-hidden="true">
+                *
+              </span>
             </span>
             <select
               required
               disabled={procesando}
               value={idTecnicoSustituto}
-              onChange={evento => setIdTecnicoSustituto(evento.target.value)}
+              onChange={(evento) => setIdTecnicoSustituto(evento.target.value)}
             >
               <option value="">Seleccione un usuario activo autorizado</option>
-              {sustitutosDisponibles.map(candidato => (
+              {sustitutosDisponibles.map((candidato) => (
                 <option key={candidato.id_usuario} value={candidato.id_usuario}>
                   {candidato.nombre_completo} ({candidato.rol})
                 </option>
               ))}
             </select>
             <small>
-              Solo se reasignan las órdenes en proceso o pendientes de repuesto (RN15).
-              Las órdenes completadas conservan su autoría histórica.
+              Solo se reasignan las órdenes en proceso o pendientes de repuesto (RN15). Las órdenes
+              completadas conservan su autoría histórica.
             </small>
           </label>
         )}
@@ -142,7 +145,7 @@ export default function BajaUsuario({ usuario, usuarios = [], token, onCerrar, o
             conservar sus historiales.
           </span>
         </label>
-        <div className="cfg-modal-acciones">
+        <div className="cfg-modal-acciones mod-acciones">
           <button
             type="button"
             className="btn btn-secundario"

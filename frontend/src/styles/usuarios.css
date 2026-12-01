@@ -55,6 +55,24 @@
 .usu-baja {
   max-width: min(520px, calc(100vw - 32px));
 }
+.usu-baja-cuenta {
+  display: grid;
+  gap: 2px;
+  margin-block: 4px 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--peligro);
+  border-radius: var(--radio-sm);
+  background: var(--verde-suave);
+  overflow-wrap: anywhere;
+}
+.usu-baja-cuenta strong {
+  color: var(--texto);
+}
+.usu-baja-cuenta span {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
 .usu-baja p {
   line-height: 1.6;
   overflow-wrap: anywhere;
