@@ -19,6 +19,7 @@ import Usuarios from '../pages/Usuarios';
 import Reportes from '../pages/Reportes';
 import Mantenimiento from '../pages/Mantenimiento';
 import Incidencias from '../pages/Incidencias';
+import Asistente from '../pages/Asistente';
 import { puedeVerReportes } from '../utils/permisosUI';
 
 // Van al final para que las reglas de teléfono pesen más que las de cada página.
@@ -34,6 +35,7 @@ const nombresPaginas = {
   incidencias: 'Incidencias',
   historial: 'Historial',
   reportes: 'Reportes',
+  asistente: 'Asistente',
   usuarios: 'Usuarios',
   configuracion: 'Configuración',
   perfil: 'Mi perfil',
@@ -404,6 +406,11 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
           soloAbiertosInicial={contextoInicio.abiertos === true}
         />
       );
+    }
+
+    // ASISTENTE
+    if (paginaActual === 'asistente') {
+      return <Asistente token={token} />;
     }
 
     // INCIDENCIAS

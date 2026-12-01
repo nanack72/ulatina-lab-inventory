@@ -5,6 +5,7 @@ import {
   TriangleAlert,
   History,
   ChartNoAxesColumn,
+  Sparkles,
   Users,
   Settings,
   LogOut,
@@ -21,6 +22,7 @@ const opcionesPrincipales = [
   { id: 'incidencias', nombre: 'Incidencias', Icono: TriangleAlert },
   { id: 'historial', nombre: 'Historial', Icono: History },
   { id: 'reportes', nombre: 'Reportes', Icono: ChartNoAxesColumn },
+  { id: 'asistente', nombre: 'Asistente', Icono: Sparkles },
 ];
 
 const opcionesAdministracion = [

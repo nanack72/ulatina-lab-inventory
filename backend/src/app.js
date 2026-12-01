@@ -24,6 +24,7 @@ const configuracionRoutes = require('./routes/configuracionRoutes');
 const usuariosRoutes = require('./routes/usuariosRoutes');
 const importacionEquiposRoutes = require('./routes/importacionEquiposRoutes');
 const incidenciasRoutes = require('./routes/incidenciasRoutes');
+const iaRoutes = require('./routes/iaRoutes');
 
 // Importamos la tarea de limpieza de JWT
 const { iniciarLimpiezaTokens } = require('../jobs/limpiezaTokens');
@@ -97,6 +98,7 @@ app.use('/api/admin/configuracion', configuracionRoutes);
 app.use('/api/admin/usuarios', usuariosRoutes);
 app.use('/api/importacion-equipos', importacionEquiposRoutes);
 app.use('/api/incidencias', incidenciasRoutes);
+app.use('/api/ia', iaRoutes);
 
 // Las evidencias se sirven por la API con autenticación y acceso por laboratorio.
 
