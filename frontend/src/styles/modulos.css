@@ -258,15 +258,6 @@
 .mod-campo textarea {
   resize: vertical;
 }
-.mod-campo input::file-selector-button {
-  border: 1px solid var(--verde);
-  border-radius: 6px;
-  padding: 8px 12px;
-  background: white;
-  color: var(--verde);
-  font: inherit;
-  cursor: pointer;
-}
 .mod-acciones {
   display: flex;
   justify-content: flex-end;
@@ -299,12 +290,20 @@
   gap: 10px;
   min-width: 0;
 }
-.mod-evidencia button {
-  background: transparent;
-  border: 0;
+.mod-evidencia-imagen {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f4f7f5;
+}
+.mod-evidencia-imagen button {
+  position: relative;
+  display: block;
+  width: 100%;
   padding: 0;
-  color: var(--verde);
-  cursor: pointer;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
   font: inherit;
 }
 .mod-evidencia img {
@@ -312,7 +311,45 @@
   width: 100%;
   height: 170px;
   object-fit: contain;
-  background: #f4f7f5;
+  transition: transform 0.2s ease;
+}
+.mod-evidencia-imagen button:hover img {
+  transform: scale(1.03);
+}
+.mod-evidencia-lupa {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--verde);
+  box-shadow: 0 1px 4px rgba(18, 58, 43, 0.25);
+}
+.mod-evidencia-imagen button:hover .mod-evidencia-lupa,
+.mod-evidencia-imagen button:focus-visible .mod-evidencia-lupa {
+  background: var(--verde);
+  color: #fff;
+}
+.mod-evidencia-imagen button:focus-visible {
+  outline: 2px solid var(--verde);
+  outline-offset: -2px;
+}
+.mod-evidencia-imagen .mod-insignia {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 10px;
+  box-shadow: 0 1px 4px rgba(18, 58, 43, 0.2);
+  font-size: 11px;
+  font-weight: 600;
+}
+.mod-evidencia-sin-texto {
+  color: var(--texto-suave);
+  font-style: italic;
 }
 .mod-evidencia p {
   font-size: 12px;

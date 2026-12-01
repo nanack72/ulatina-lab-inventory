@@ -768,7 +768,12 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
                       </label>
 
                       <label className="imp-campo">
-                        <span>Categoría *</span>
+                        <span className="mod-etiqueta">
+                          Categoría{' '}
+                          <span className="mod-requerido" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
 
                         <select
                           value={fila.id_categoria ?? ''}
@@ -791,7 +796,12 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
                       </label>
 
                       <label className="imp-campo">
-                        <span>Estado *</span>
+                        <span className="mod-etiqueta">
+                          Estado{' '}
+                          <span className="mod-requerido" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
 
                         <select
                           value={fila.id_estado ?? ''}
@@ -836,7 +846,12 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
                       </label>
 
                       <label className="imp-campo">
-                        <span>Laboratorio autorizado *</span>
+                        <span className="mod-etiqueta">
+                          Laboratorio autorizado{' '}
+                          <span className="mod-requerido" aria-hidden="true">
+                            *
+                          </span>
+                        </span>
 
                         <select
                           value={fila.id_laboratorio ?? ''}

@@ -296,7 +296,9 @@ export default function CambiarEstadoEquipo({ idEquipo, token, onCancelar, onAct
                   <label className="registro-campo" htmlFor="nuevo-estado-equipo">
                     <span className="registro-etiqueta">
                       Nuevo estado
-                      <span className="registro-requerido"> *</span>
+                      <span className="registro-requerido" aria-hidden="true">
+                        {' *'}
+                      </span>
                     </span>
                   </label>
 

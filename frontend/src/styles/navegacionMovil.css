@@ -127,7 +127,7 @@
     border: 1px solid var(--borde, #d3e2db);
     border-radius: 12px;
     background: var(--verde-suave, #edf5f1);
-    color: var(--verde, #205c49);
+    color: var(--verde, var(--verde));
     font-size: 13px;
     font-weight: 600;
   }

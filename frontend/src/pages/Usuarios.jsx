@@ -298,9 +298,7 @@ export default function Usuarios({ token, usuarioActual }) {
     }
 
     const requiereReasignacion =
-      Boolean(usuarioEditando) &&
-      !formulario.activo &&
-      ordenesAbiertasEdicion > 0;
+      Boolean(usuarioEditando) && !formulario.activo && ordenesAbiertasEdicion > 0;
 
     if (requiereReasignacion && !idTecnicoSustituto) {
       setErrorFormulario(
@@ -722,408 +720,465 @@ export default function Usuarios({ token, usuarioActual }) {
               </Notificacion>
             )}
 
-            <form onSubmit={guardar}>
+            <form className="mod-formulario-bloques" onSubmit={guardar}>
               <fieldset className="cfg-formulario usu-formulario" disabled={guardando}>
-                <label className="cfg-campo usu-dato-basico">
-                  <span>Nombre completo *</span>
-                  <input
-                    type="text"
-                    required
-                    maxLength={150}
-                    autoFocus
-                    autoComplete="off"
-                    value={formulario.nombre_completo}
-                    onChange={(e) => cambiarCampo('nombre_completo', e.target.value)}
-                  />
-                </label>
-
-                <label className="cfg-campo usu-dato-basico">
-                  <span>Correo electrónico *</span>
-                  <input
-                    type="email"
-                    required
-                    maxLength={150}
-                    autoComplete="off"
-                    value={formulario.correo_institucional}
-                    onChange={(e) => cambiarCampo('correo_institucional', e.target.value)}
-                  />
-                </label>
-
-                <div className="usu-dos-columnas">
-                  <label className="cfg-campo">
-                    <span>Rol *</span>
-                    <select
-                      required
-                      disabled={editandoCuentaPropia}
-                      value={formulario.id_rol}
-                      onChange={(e) => cambiarCampo('id_rol', e.target.value)}
-                    >
-                      <option value="">Seleccione un rol</option>
-
-                      {opciones.roles.map((rol) => (
-                        <option key={rol.id_rol} value={rol.id_rol}>
-                          {rol.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="cfg-campo">
-                    <span>Estado de la cuenta *</span>
-                    <select
-                      disabled={editandoCuentaPropia}
-                      value={formulario.activo ? 'activa' : 'inactiva'}
-                      onChange={(e) => {
-                        const activa = e.target.value === 'activa';
-                        cambiarCampo('activo', activa);
-                        if (activa) setIdTecnicoSustituto('');
-                      }}
-                    >
-                      <option value="activa">Activa</option>
-                      <option value="inactiva">Inactiva</option>
-                    </select>
-                  </label>
-                </div>
-
-                {requiereReasignacionEdicion && (
-                  <label className="cfg-campo">
-                    <span>
-                      Reasignar{' '}
-                      {ordenesAbiertasEdicion === 1
-                        ? '1 orden abierta'
-                        : `${ordenesAbiertasEdicion} órdenes abiertas`}{' '}
-                      a *
+                <section className="mod-bloque">
+                  <h3 className="mod-bloque-titulo">
+                    <span className="mod-bloque-numero" aria-hidden="true">
+                      1
                     </span>
+                    Datos de la cuenta
+                  </h3>
+                  <label className="cfg-campo usu-dato-basico">
+                    <span className="mod-etiqueta">
+                      Nombre completo{' '}
+                      <span className="mod-requerido" aria-hidden="true">
+                        *
+                      </span>
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      maxLength={150}
+                      autoFocus
+                      autoComplete="off"
+                      value={formulario.nombre_completo}
+                      onChange={(e) => cambiarCampo('nombre_completo', e.target.value)}
+                    />
+                  </label>
+
+                  <label className="cfg-campo usu-dato-basico">
+                    <span className="mod-etiqueta">
+                      Correo electrónico{' '}
+                      <span className="mod-requerido" aria-hidden="true">
+                        *
+                      </span>
+                    </span>
+                    <input
+                      type="email"
+                      required
+                      maxLength={150}
+                      autoComplete="off"
+                      value={formulario.correo_institucional}
+                      onChange={(e) => cambiarCampo('correo_institucional', e.target.value)}
+                    />
+                  </label>
+
+                  <div className="usu-dos-columnas">
+                    <label className="cfg-campo">
+                      <span className="mod-etiqueta">
+                        Rol{' '}
+                        <span className="mod-requerido" aria-hidden="true">
+                          *
+                        </span>
+                      </span>
+                      <select
+                        required
+                        disabled={editandoCuentaPropia}
+                        value={formulario.id_rol}
+                        onChange={(e) => cambiarCampo('id_rol', e.target.value)}
+                      >
+                        <option value="">Seleccione un rol</option>
+
+                        {opciones.roles.map((rol) => (
+                          <option key={rol.id_rol} value={rol.id_rol}>
+                            {rol.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="cfg-campo">
+                      <span className="mod-etiqueta">
+                        Estado de la cuenta{' '}
+                        <span className="mod-requerido" aria-hidden="true">
+                          *
+                        </span>
+                      </span>
+                      <select
+                        disabled={editandoCuentaPropia}
+                        value={formulario.activo ? 'activa' : 'inactiva'}
+                        onChange={(e) => {
+                          const activa = e.target.value === 'activa';
+                          cambiarCampo('activo', activa);
+                          if (activa) setIdTecnicoSustituto('');
+                        }}
+                      >
+                        <option value="activa">Activa</option>
+                        <option value="inactiva">Inactiva</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  {requiereReasignacionEdicion && (
+                    <label className="cfg-campo">
+                      <span>
+                        Reasignar{' '}
+                        {ordenesAbiertasEdicion === 1
+                          ? '1 orden abierta'
+                          : `${ordenesAbiertasEdicion} órdenes abiertas`}{' '}
+                        a{' '}
+                        <span className="mod-requerido" aria-hidden="true">
+                          *
+                        </span>
+                      </span>
+                      <select
+                        required
+                        value={idTecnicoSustituto}
+                        onChange={(e) => setIdTecnicoSustituto(e.target.value)}
+                      >
+                        <option value="">Seleccione un usuario activo autorizado</option>
+                        {sustitutosEdicion.map((candidato) => (
+                          <option key={candidato.id_usuario} value={candidato.id_usuario}>
+                            {candidato.nombre_completo} ({candidato.rol})
+                          </option>
+                        ))}
+                      </select>
+                      <small>
+                        Solo se reasignan las órdenes en proceso o pendientes de repuesto (RN15).
+                        Las órdenes completadas conservan su autoría histórica.
+                      </small>
+                    </label>
+                  )}
+
+                  {editandoCuentaPropia && (
+                    <p className="usu-ayuda">
+                      No puede desactivar su propia cuenta ni cambiar su propio rol desde esta
+                      pantalla.
+                    </p>
+                  )}
+
+                  {!usuarioEditando && (
+                    <label className="cfg-campo">
+                      <span className="mod-etiqueta">
+                        Contraseña inicial{' '}
+                        <span className="mod-requerido" aria-hidden="true">
+                          *
+                        </span>
+                      </span>
+                      <input
+                        type="password"
+                        required
+                        minLength={12}
+                        maxLength={72}
+                        autoComplete="new-password"
+                        value={formulario.contrasena}
+                        onChange={(e) => cambiarCampo('contrasena', e.target.value)}
+                      />
+                      <small>
+                        Mínimo 12 caracteres y máximo 72 bytes. Los caracteres con tildes pueden
+                        ocupar más de un byte.
+                      </small>
+                    </label>
+                  )}
+                </section>
+
+                <section className="mod-bloque">
+                  <h3 className="mod-bloque-titulo">
+                    <span className="mod-bloque-numero" aria-hidden="true">
+                      2
+                    </span>
+                    Permisos
+                  </h3>
+                  <label className="cfg-campo">
+                    <span className="mod-etiqueta">
+                      Permisos de inventario{' '}
+                      <span className="mod-requerido" aria-hidden="true">
+                        *
+                      </span>
+                    </span>
+
                     <select
                       required
-                      value={idTecnicoSustituto}
-                      onChange={(e) =>
-                        setIdTecnicoSustituto(e.target.value)
-                      }
+                      disabled={esSuperadministrador}
+                      value={esSuperadministrador ? 'edicion' : formulario.permiso_inventario}
+                      onChange={(e) => cambiarCampo('permiso_inventario', e.target.value)}
                     >
-                      <option value="">
-                        Seleccione un usuario activo autorizado
-                      </option>
-                      {sustitutosEdicion.map((candidato) => (
-                        <option
-                          key={candidato.id_usuario}
-                          value={candidato.id_usuario}
-                        >
-                          {candidato.nombre_completo} ({candidato.rol})
+                      {PERMISOS_INVENTARIO.map((permiso) => (
+                        <option key={permiso.valor} value={permiso.valor}>
+                          {permiso.nombre}
                         </option>
                       ))}
                     </select>
+
                     <small>
-                      Solo se reasignan las órdenes en proceso o pendientes de repuesto (RN15).
-                      Las órdenes completadas conservan su autoría histórica.
-                    </small>
-                  </label>
-                )}
-
-                <label className="cfg-campo">
-                  <span>Permisos de inventario *</span>
-
-                  <select
-                    required
-                    disabled={esSuperadministrador}
-                    value={esSuperadministrador ? 'edicion' : formulario.permiso_inventario}
-                    onChange={(e) => cambiarCampo('permiso_inventario', e.target.value)}
-                  >
-                    {PERMISOS_INVENTARIO.map((permiso) => (
-                      <option key={permiso.valor} value={permiso.valor}>
-                        {permiso.nombre}
-                      </option>
-                    ))}
-                  </select>
-
-                  <small>
-                    {esSuperadministrador
-                      ? 'El Superadministrador conserva acceso completo.'
-                      : 'La edición incluye modificar equipos, trasladarlos y cambiar su estado.'}
-                  </small>
-                </label>
-
-                <label
-                  className={`usu-permiso${esSuperadministrador || formulario.puede_eliminar_equipos ? ' usu-permiso-activo' : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={esSuperadministrador || formulario.puede_eliminar_equipos}
-                    disabled={esSuperadministrador}
-                    aria-describedby="usu-permiso-eliminar-ayuda"
-                    onChange={(e) => cambiarCampo('puede_eliminar_equipos', e.target.checked)}
-                  />
-                  <span className="usu-permiso-contenido">
-                    <strong>Eliminar y restaurar equipos</strong>
-                    <small id="usu-permiso-eliminar-ayuda">
                       {esSuperadministrador
-                        ? 'El Superadministrador tiene este permiso habilitado de forma permanente.'
-                        : 'Permite retirar y recuperar equipos de los laboratorios asignados. Sus datos, fotos e historiales se conservan.'}
-                    </small>
-                  </span>
-                  <span className="usu-permiso-estado" aria-hidden="true">
-                    {esSuperadministrador || formulario.puede_eliminar_equipos
-                      ? 'Habilitado'
-                      : 'Deshabilitado'}
-                  </span>
-                </label>
-
-                {editandoCuentaPropia && (
-                  <p className="usu-ayuda">
-                    No puede desactivar su propia cuenta ni cambiar su propio rol desde esta
-                    pantalla.
-                  </p>
-                )}
-
-                {!usuarioEditando && (
-                  <label className="cfg-campo">
-                    <span>Contraseña inicial *</span>
-                    <input
-                      type="password"
-                      required
-                      minLength={12}
-                      maxLength={72}
-                      autoComplete="new-password"
-                      value={formulario.contrasena}
-                      onChange={(e) => cambiarCampo('contrasena', e.target.value)}
-                    />
-                    <small>
-                      Mínimo 12 caracteres y máximo 72 bytes. Los caracteres con tildes pueden
-                      ocupar más de un byte.
+                        ? 'El Superadministrador conserva acceso completo.'
+                        : 'La edición incluye modificar equipos, trasladarlos y cambiar su estado.'}
                     </small>
                   </label>
-                )}
 
-                {esSuperadministrador ? (
-                  <div className="usu-acceso-global">
-                    <ShieldCheck size={23} aria-hidden="true" />
-                    <div>
-                      <strong>Acceso a todas las sedes y laboratorios</strong>
-                      <p>
-                        El rol Superadministrador incluye acceso automático, también a las sedes y
-                        laboratorios que se agreguen después.
-                      </p>
+                  <label
+                    className={`usu-permiso${esSuperadministrador || formulario.puede_eliminar_equipos ? ' usu-permiso-activo' : ''}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={esSuperadministrador || formulario.puede_eliminar_equipos}
+                      disabled={esSuperadministrador}
+                      aria-describedby="usu-permiso-eliminar-ayuda"
+                      onChange={(e) => cambiarCampo('puede_eliminar_equipos', e.target.checked)}
+                    />
+                    <span className="usu-permiso-contenido">
+                      <strong>Eliminar y restaurar equipos</strong>
+                      <small id="usu-permiso-eliminar-ayuda">
+                        {esSuperadministrador
+                          ? 'El Superadministrador tiene este permiso habilitado de forma permanente.'
+                          : 'Permite retirar y recuperar equipos de los laboratorios asignados. Sus datos, fotos e historiales se conservan.'}
+                      </small>
+                    </span>
+                    <span className="usu-permiso-estado" aria-hidden="true">
+                      {esSuperadministrador || formulario.puede_eliminar_equipos
+                        ? 'Habilitado'
+                        : 'Deshabilitado'}
+                    </span>
+                  </label>
+                </section>
+
+                <section className="mod-bloque">
+                  <h3 className="mod-bloque-titulo">
+                    <span className="mod-bloque-numero" aria-hidden="true">
+                      3
+                    </span>
+                    Acceso por sede y laboratorio
+                  </h3>
+                  {esSuperadministrador ? (
+                    <div className="usu-acceso-global">
+                      <ShieldCheck size={23} aria-hidden="true" />
+                      <div>
+                        <strong>Acceso a todas las sedes y laboratorios</strong>
+                        <p>
+                          El rol Superadministrador incluye acceso automático, también a las sedes y
+                          laboratorios que se agreguen después.
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="usu-asignaciones-grid">
-                    <fieldset className="usu-asignaciones">
-                      <legend>Sedes asignadas</legend>
-                      <div className="usu-seleccion-cabecera">
-                        <span className="usu-contador" role="status">
-                          {sedesSeleccionadas} de {opciones.sedes.length} seleccionadas
-                        </span>
-                        <div className="usu-seleccion-botones">
-                          <button
-                            type="button"
-                            className="btn btn-contorno btn-sm"
-                            disabled={
-                              opciones.sedes.length === 0 ||
-                              sedesSeleccionadas === opciones.sedes.length
-                            }
-                            onClick={() => cambiarTodasSedes(true)}
-                          >
-                            Seleccionar todas
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secundario btn-sm"
-                            disabled={sedesSeleccionadas === 0}
-                            onClick={() => cambiarTodasSedes(false)}
-                          >
-                            Quitar todas
-                          </button>
-                        </div>
-                      </div>
-                      {opciones.sedes.length === 0 ? (
-                        <p className="usu-ayuda">No hay sedes registradas.</p>
-                      ) : (
-                        <div
-                          className="usu-lista-opciones"
-                          role="group"
-                          aria-label="Opciones de sedes"
-                        >
-                          {opciones.sedes.map((sede) => (
-                            <label key={sede.id_sede} className="usu-opcion">
-                              <input
-                                type="checkbox"
-                                checked={formulario.sedes.includes(sede.id_sede)}
-                                onChange={(e) => cambiarSede(sede.id_sede, e.target.checked)}
-                              />
-                              <span>{sede.nombre}</span>
-                            </label>
-                          ))}
-                        </div>
-                      )}
-                    </fieldset>
-
-                    <fieldset className="usu-asignaciones">
-                      <legend>Laboratorios asignados</legend>
-                      <div className="usu-seleccion-cabecera">
-                        <span className="usu-contador" role="status">
-                          {laboratoriosSeleccionados} de {laboratoriosDisponibles.length} asignados
-                        </span>
-                        <div className="usu-seleccion-botones">
-                          <button
-                            type="button"
-                            className="btn btn-contorno btn-sm"
-                            disabled={
-                              laboratoriosFiltrados.length === 0 ||
-                              seleccionadosVisibles === laboratoriosFiltrados.length
-                            }
-                            onClick={() => cambiarTodosLaboratorios(true)}
-                          >
-                            {hayFiltroLaboratorios ? 'Seleccionar resultados' : 'Seleccionar todos'}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secundario btn-sm"
-                            disabled={seleccionadosVisibles === 0}
-                            onClick={() => cambiarTodosLaboratorios(false)}
-                          >
-                            {hayFiltroLaboratorios ? 'Quitar resultados' : 'Quitar todos'}
-                          </button>
-                        </div>
-                      </div>
-                      <div className="usu-filtros-laboratorios">
-                        <label className="usu-buscador-laboratorios">
-                          <Search size={16} aria-hidden="true" />
-                          <span className="inv-sr-only">
-                            Buscar laboratorios por nombre, código o sede
-                          </span>
-                          <input
-                            type="search"
-                            placeholder="Buscar por nombre, código o sede…"
-                            autoComplete="off"
-                            maxLength={150}
-                            value={busquedaLaboratorios}
-                            disabled={laboratoriosDisponibles.length === 0}
-                            onChange={(e) => {
-                              setBusquedaLaboratorios(e.target.value);
-                              setPaginaLaboratorios(1);
-                            }}
-                          />
-                        </label>
-                        <label className="usu-filtro-sede-laboratorios">
-                          <span className="inv-sr-only">
-                            Filtrar laboratorios por sede asignada
-                          </span>
-                          <select
-                            value={sedeLaboratoriosActiva}
-                            disabled={sedesParaFiltrar.length === 0}
-                            onChange={(evento) => {
-                              setFiltroSedeLaboratorios(evento.target.value);
-                              setPaginaLaboratorios(1);
-                            }}
-                          >
-                            <option value="">Todas las sedes</option>
-                            {sedesParaFiltrar.map((sede) => (
-                              <option key={sede.id_sede} value={String(sede.id_sede)}>
-                                {sede.nombre}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      </div>
-                      {hayFiltroLaboratorios && laboratoriosDisponibles.length > 0 && (
-                        <p className="usu-ayuda usu-resultados" role="status">
-                          {laboratoriosFiltrados.length} resultados. Los botones solo afectan estos
-                          resultados.
-                        </p>
-                      )}
-                      {formulario.sedes.length === 0 ? (
-                        <p className="usu-ayuda">Seleccione primero una sede.</p>
-                      ) : laboratoriosDisponibles.length === 0 ? (
-                        <p className="usu-ayuda">Las sedes seleccionadas no tienen laboratorios.</p>
-                      ) : laboratoriosFiltrados.length === 0 ? (
-                        <p className="usu-ayuda">
-                          No se encontraron laboratorios con los filtros seleccionados.
-                        </p>
-                      ) : (
-                        <div
-                          className="usu-lista-opciones usu-lista-laboratorios"
-                          role="group"
-                          aria-label="Opciones de laboratorios"
-                        >
-                          {laboratoriosPagina.map((laboratorio) => (
-                            <label key={laboratorio.id_laboratorio} className="usu-opcion">
-                              <input
-                                type="checkbox"
-                                checked={formulario.laboratorios.includes(
-                                  laboratorio.id_laboratorio
-                                )}
-                                onChange={(e) =>
-                                  cambiarLaboratorio(laboratorio.id_laboratorio, e.target.checked)
-                                }
-                              />
-                              <span>
-                                {laboratorio.nombre}
-                                <small>
-                                  {laboratorio.nombre_sede}
-                                  {' · '}
-                                  {laboratorio.codigo}
-                                </small>
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      )}
-                      {laboratoriosFiltrados.length > 0 && (
-                        <div className="usu-pie-laboratorios">
+                  ) : (
+                    <div className="usu-asignaciones-grid">
+                      <fieldset className="usu-asignaciones">
+                        <legend>Sedes asignadas</legend>
+                        <div className="usu-seleccion-cabecera">
                           <span className="usu-contador" role="status">
-                            Mostrando {inicioLaboratorios + 1}–{finLaboratorios} de{' '}
-                            {laboratoriosFiltrados.length}
+                            {sedesSeleccionadas} de {opciones.sedes.length} seleccionadas
                           </span>
-                          <nav
-                            className="usu-paginacion-laboratorios"
-                            aria-label="Páginas de laboratorios asignables"
-                          >
+                          <div className="usu-seleccion-botones">
                             <button
                               type="button"
-                              aria-label="Página anterior de laboratorios"
-                              disabled={paginaLaboratoriosActual <= 1}
-                              onClick={() => setPaginaLaboratorios(paginaLaboratoriosActual - 1)}
+                              className="btn btn-contorno btn-sm"
+                              disabled={
+                                opciones.sedes.length === 0 ||
+                                sedesSeleccionadas === opciones.sedes.length
+                              }
+                              onClick={() => cambiarTodasSedes(true)}
                             >
-                              <ChevronLeft size={15} aria-hidden="true" />
+                              Seleccionar todas
                             </button>
-                            {generarPaginas(paginaLaboratoriosActual, paginasLaboratorios).map(
-                              (numero, indice) =>
-                                numero === '...' ? (
-                                  <span key={`puntos-labs-${indice}`} aria-hidden="true">
-                                    …
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    key={numero}
-                                    className={paginaLaboratoriosActual === numero ? 'activa' : ''}
-                                    aria-label={`Página ${numero} de laboratorios`}
-                                    aria-current={
-                                      paginaLaboratoriosActual === numero ? 'page' : undefined
-                                    }
-                                    onClick={() => setPaginaLaboratorios(numero)}
-                                  >
-                                    {numero}
-                                  </button>
-                                )
-                            )}
                             <button
                               type="button"
-                              aria-label="Página siguiente de laboratorios"
-                              disabled={paginaLaboratoriosActual >= paginasLaboratorios}
-                              onClick={() => setPaginaLaboratorios(paginaLaboratoriosActual + 1)}
+                              className="btn btn-secundario btn-sm"
+                              disabled={sedesSeleccionadas === 0}
+                              onClick={() => cambiarTodasSedes(false)}
                             >
-                              <ChevronRight size={15} aria-hidden="true" />
+                              Quitar todas
                             </button>
-                          </nav>
+                          </div>
                         </div>
-                      )}
-                    </fieldset>
-                  </div>
-                )}
+                        {opciones.sedes.length === 0 ? (
+                          <p className="usu-ayuda">No hay sedes registradas.</p>
+                        ) : (
+                          <div
+                            className="usu-lista-opciones"
+                            role="group"
+                            aria-label="Opciones de sedes"
+                          >
+                            {opciones.sedes.map((sede) => (
+                              <label key={sede.id_sede} className="usu-opcion">
+                                <input
+                                  type="checkbox"
+                                  checked={formulario.sedes.includes(sede.id_sede)}
+                                  onChange={(e) => cambiarSede(sede.id_sede, e.target.checked)}
+                                />
+                                <span>{sede.nombre}</span>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </fieldset>
+
+                      <fieldset className="usu-asignaciones">
+                        <legend>Laboratorios asignados</legend>
+                        <div className="usu-seleccion-cabecera">
+                          <span className="usu-contador" role="status">
+                            {laboratoriosSeleccionados} de {laboratoriosDisponibles.length}{' '}
+                            asignados
+                          </span>
+                          <div className="usu-seleccion-botones">
+                            <button
+                              type="button"
+                              className="btn btn-contorno btn-sm"
+                              disabled={
+                                laboratoriosFiltrados.length === 0 ||
+                                seleccionadosVisibles === laboratoriosFiltrados.length
+                              }
+                              onClick={() => cambiarTodosLaboratorios(true)}
+                            >
+                              {hayFiltroLaboratorios
+                                ? 'Seleccionar resultados'
+                                : 'Seleccionar todos'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-secundario btn-sm"
+                              disabled={seleccionadosVisibles === 0}
+                              onClick={() => cambiarTodosLaboratorios(false)}
+                            >
+                              {hayFiltroLaboratorios ? 'Quitar resultados' : 'Quitar todos'}
+                            </button>
+                          </div>
+                        </div>
+                        <div className="usu-filtros-laboratorios">
+                          <label className="usu-buscador-laboratorios">
+                            <Search size={16} aria-hidden="true" />
+                            <span className="inv-sr-only">
+                              Buscar laboratorios por nombre, código o sede
+                            </span>
+                            <input
+                              type="search"
+                              placeholder="Buscar por nombre, código o sede…"
+                              autoComplete="off"
+                              maxLength={150}
+                              value={busquedaLaboratorios}
+                              disabled={laboratoriosDisponibles.length === 0}
+                              onChange={(e) => {
+                                setBusquedaLaboratorios(e.target.value);
+                                setPaginaLaboratorios(1);
+                              }}
+                            />
+                          </label>
+                          <label className="usu-filtro-sede-laboratorios">
+                            <span className="inv-sr-only">
+                              Filtrar laboratorios por sede asignada
+                            </span>
+                            <select
+                              value={sedeLaboratoriosActiva}
+                              disabled={sedesParaFiltrar.length === 0}
+                              onChange={(evento) => {
+                                setFiltroSedeLaboratorios(evento.target.value);
+                                setPaginaLaboratorios(1);
+                              }}
+                            >
+                              <option value="">Todas las sedes</option>
+                              {sedesParaFiltrar.map((sede) => (
+                                <option key={sede.id_sede} value={String(sede.id_sede)}>
+                                  {sede.nombre}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                        {hayFiltroLaboratorios && laboratoriosDisponibles.length > 0 && (
+                          <p className="usu-ayuda usu-resultados" role="status">
+                            {laboratoriosFiltrados.length} resultados. Los botones solo afectan
+                            estos resultados.
+                          </p>
+                        )}
+                        {formulario.sedes.length === 0 ? (
+                          <p className="usu-ayuda">Seleccione primero una sede.</p>
+                        ) : laboratoriosDisponibles.length === 0 ? (
+                          <p className="usu-ayuda">
+                            Las sedes seleccionadas no tienen laboratorios.
+                          </p>
+                        ) : laboratoriosFiltrados.length === 0 ? (
+                          <p className="usu-ayuda">
+                            No se encontraron laboratorios con los filtros seleccionados.
+                          </p>
+                        ) : (
+                          <div
+                            className="usu-lista-opciones usu-lista-laboratorios"
+                            role="group"
+                            aria-label="Opciones de laboratorios"
+                          >
+                            {laboratoriosPagina.map((laboratorio) => (
+                              <label key={laboratorio.id_laboratorio} className="usu-opcion">
+                                <input
+                                  type="checkbox"
+                                  checked={formulario.laboratorios.includes(
+                                    laboratorio.id_laboratorio
+                                  )}
+                                  onChange={(e) =>
+                                    cambiarLaboratorio(laboratorio.id_laboratorio, e.target.checked)
+                                  }
+                                />
+                                <span>
+                                  {laboratorio.nombre}
+                                  <small>
+                                    {laboratorio.nombre_sede}
+                                    {' · '}
+                                    {laboratorio.codigo}
+                                  </small>
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                        {laboratoriosFiltrados.length > 0 && (
+                          <div className="usu-pie-laboratorios">
+                            <span className="usu-contador" role="status">
+                              Mostrando {inicioLaboratorios + 1}–{finLaboratorios} de{' '}
+                              {laboratoriosFiltrados.length}
+                            </span>
+                            <nav
+                              className="usu-paginacion-laboratorios"
+                              aria-label="Páginas de laboratorios asignables"
+                            >
+                              <button
+                                type="button"
+                                aria-label="Página anterior de laboratorios"
+                                disabled={paginaLaboratoriosActual <= 1}
+                                onClick={() => setPaginaLaboratorios(paginaLaboratoriosActual - 1)}
+                              >
+                                <ChevronLeft size={15} aria-hidden="true" />
+                              </button>
+                              {generarPaginas(paginaLaboratoriosActual, paginasLaboratorios).map(
+                                (numero, indice) =>
+                                  numero === '...' ? (
+                                    <span key={`puntos-labs-${indice}`} aria-hidden="true">
+                                      …
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      key={numero}
+                                      className={
+                                        paginaLaboratoriosActual === numero ? 'activa' : ''
+                                      }
+                                      aria-label={`Página ${numero} de laboratorios`}
+                                      aria-current={
+                                        paginaLaboratoriosActual === numero ? 'page' : undefined
+                                      }
+                                      onClick={() => setPaginaLaboratorios(numero)}
+                                    >
+                                      {numero}
+                                    </button>
+                                  )
+                              )}
+                              <button
+                                type="button"
+                                aria-label="Página siguiente de laboratorios"
+                                disabled={paginaLaboratoriosActual >= paginasLaboratorios}
+                                onClick={() => setPaginaLaboratorios(paginaLaboratoriosActual + 1)}
+                              >
+                                <ChevronRight size={15} aria-hidden="true" />
+                              </button>
+                            </nav>
+                          </div>
+                        )}
+                      </fieldset>
+                    </div>
+                  )}
+                </section>
               </fieldset>
 
-              <div className="cfg-modal-acciones">
+              <div className="cfg-modal-acciones mod-acciones">
                 <button
                   type="button"
                   className="btn btn-secundario"

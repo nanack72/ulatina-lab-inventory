@@ -5,6 +5,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const pool = require('./config/database');
+const { validarEntorno } = require('./config/validarEntorno');
+const { rutaNoEncontrada, manejadorErrores } = require('./middlewares/erroresApi');
 
 // Importamos las rutas
 const sedesRoutes = require('./routes/sedesRoutes');
@@ -145,6 +147,12 @@ app.use((error, req, res, next) => {
 
   return next(error);
 });
+
+// Rutas inexistentes y errores no controlados responden en JSON, sin exponer detalles.
+app.use('/api', rutaNoEncontrada);
+app.use(manejadorErrores);
+
+validarEntorno();
 
 const PORT = process.env.PORT || 3000;
 

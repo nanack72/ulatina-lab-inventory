@@ -107,3 +107,29 @@
 .btn-icono.btn-lg {
   width: var(--alto-lg);
 }
+
+/* Selector de archivo: un solo estilo para toda la aplicación */
+input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--texto-secundario);
+}
+
+input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 0 14px;
+  height: var(--alto-md);
+  border: 1px solid var(--verde);
+  border-radius: var(--radio-sm);
+  background: var(--blanco);
+  color: var(--verde);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+input[type='file']:hover::file-selector-button {
+  background: var(--verde-suave);
+}
