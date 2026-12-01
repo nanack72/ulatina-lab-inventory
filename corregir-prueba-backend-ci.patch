@@ -1,0 +1,13 @@
+diff --git a/backend/tests/permisosModulos.test.js b/backend/tests/permisosModulos.test.js
+--- a/backend/tests/permisosModulos.test.js
++++ b/backend/tests/permisosModulos.test.js
+@@ -497,6 +497,9 @@
+ 
+   // 3. evidenciasController no expone nombres de archivos de migración ante 42703/42501
+   const evCtrlError = cargarEnVm(path.join(__dirname, '../src/controllers/evidenciasController.js'), {
++    '../utils/accesoEquipos': {
++      verificarAccesoEquipo: async () => false,
++    },
+     '../config/database': {
+       query: async () => {
+         const err = new Error('column datos does not exist');
