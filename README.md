@@ -45,16 +45,3 @@ Algunas pruebas de integración del backend requieren una API y credenciales de 
 ## Despliegue
 
 Compilá el frontend con `npm --prefix frontend run build` e iniciá Express con `npm --prefix backend start`. El frontend usa rutas relativas `/api`. En la rama de demo de Render, Express debe servir `frontend/dist`; en un despliegue separado, configurá el servidor web para dirigir `/api` al backend bajo el mismo dominio. El proxy de Vite corresponde al entorno local.
-
-Configurá los secretos en la plataforma de despliegue y usá una base de demo independiente. Para un despliegue institucional, prepará un rol de base con permisos limitados y verificá los accesos por laboratorio y la restauración de respaldos.
-
-## Convención de comentarios
-
-Todos los comentarios del código (JS/JSX, CSS, SQL y configuración) están en español y siguen el mismo formato:
-
-- **Explicación:** empieza con mayúscula y termina con punto. Ejemplo: `// Validar el límite solicitado.`
-- **Título de sección:** en MAYÚSCULAS y sin punto, opcionalmente numerado. Ejemplos: `// 1. OBTENER EQUIPOS`, `{/* ENCABEZADO */}`, `/* FORMULARIO */`, `-- PERMISOS`.
-- **Varias líneas:** en JS y SQL, líneas `//` o `--` consecutivas; en bloques `/* */` y JSDoc, margen ` * ` alineado.
-- **Rutas HTTP:** una línea aparte con el método y la ruta, sin punto. Ejemplo: `// POST /api/equipos`.
-- **Sin rayas decorativas:** no se usan líneas de `----` ni `====` para separar secciones.
-- **Esquema generado:** `esquema-sin-datos.sql` es una exportación de `pg_dump` y no se modifica a mano.
