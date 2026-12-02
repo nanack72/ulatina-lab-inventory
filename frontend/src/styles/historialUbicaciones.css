@@ -1,6 +1,4 @@
-/* 
-   HISTORIAL DE UBICACIONES
-    */
+/* HISTORIAL DE UBICACIONES */
 
 .hist-ubicacion {
   width: 100%;
@@ -305,9 +303,7 @@
   }
 }
 
-/* 
-   TIPOS DE MOVIMIENTOS 
-    */
+/* TIPOS DE MOVIMIENTOS */
 
 .hist-tipo-encabezado {
   display: flex;

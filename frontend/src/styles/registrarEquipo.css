@@ -1,6 +1,4 @@
-/* 
-   REGISTRO DE EQUIPOS
-    */
+/* REGISTRO DE EQUIPOS */
 
 .registro-pagina {
   width: 100%;
@@ -130,7 +128,7 @@
 }
 
 .registro-requerido {
-  color: #b34343;
+  color: var(--peligro);
 }
 
 .registro-campo input,
@@ -283,7 +281,7 @@
   }
 }
 
-/* Aviso de campos que se conservan en la edición */
+/* Aviso de campos que se conservan en la edición. */
 
 .registro-aviso {
   margin: 0;
@@ -320,9 +318,7 @@
   line-height: 1.5;
 }
 
-/* ======================================================
-   FORMULARIO DE REGISTRO: una columna, obligatorios primero
-   ====================================================== */
+/* FORMULARIO DE REGISTRO: una columna, obligatorios primero. */
 
 .registro-pagina--formulario {
   max-width: 920px;
@@ -344,7 +340,7 @@
   font-size: 13px;
 }
 
-/* Etiquetas, ayudas y asterisco */
+/* Etiquetas, ayudas y asterisco. */
 
 .registro-etiqueta {
   color: #3f5249;
@@ -352,7 +348,7 @@
 }
 
 .registro-requerido {
-  color: #b34343;
+  color: var(--peligro);
   font-weight: 700;
 }
 
@@ -375,7 +371,7 @@
   white-space: nowrap;
 }
 
-/* Inputs y selects con la misma altura (la flecha del select viene de selectores.css) */
+/* Inputs y selects con la misma altura (la flecha del select viene de selectores.css). */
 
 .registro-campo input,
 .registro-campo select {
@@ -386,7 +382,7 @@
   padding-block: 0;
 }
 
-/* Con el select personalizado el texto y la flecha deben quedar centrados */
+/* Con el select personalizado el texto y la flecha deben quedar centrados. */
 .registro-campo select {
   display: flex;
   align-items: center;
@@ -396,7 +392,7 @@
   padding-block: 11px;
 }
 
-/* Botones siempre a la vista */
+/* Botones siempre a la vista. */
 
 .registro-pagina--formulario .registro-acciones {
   position: sticky;

@@ -32,6 +32,12 @@ function cargarApp() {
 
     if (nombre === './config/database') return {};
 
+    if (nombre === './config/validarEntorno') return { validarEntorno() {} };
+
+    if (nombre === './middlewares/erroresApi') {
+      return require('../src/middlewares/erroresApi');
+    }
+
     if (nombre === '../jobs/limpiezaTokens') {
       return { iniciarLimpiezaTokens() {} };
     }

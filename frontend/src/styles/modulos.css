@@ -77,9 +77,21 @@
 }
 .mod-tabla thead {
   position: sticky;
-  top: 0;
+  inset-block-start: 0;
   z-index: 1;
   background: #fff;
+}
+.mod-tabla tbody th {
+  font-weight: 500;
+  text-align: left;
+  vertical-align: middle;
+}
+.mod-tabla tbody th small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--texto-suave);
+  margin-top: 4px;
 }
 .mod-tabla td {
   vertical-align: middle;
@@ -104,7 +116,7 @@
   padding: 8px;
   border: 1px solid var(--borde);
 }
-/* Selector de estado con el color de la insignia (mismo tono que el estado) */
+/* Selector de estado con el color de la insignia (mismo tono que el estado). */
 .mod-tabla select.mod-select-estado {
   padding: 6px 10px;
   border-radius: 999px;
@@ -258,15 +270,6 @@
 .mod-campo textarea {
   resize: vertical;
 }
-.mod-campo input::file-selector-button {
-  border: 1px solid var(--verde);
-  border-radius: 6px;
-  padding: 8px 12px;
-  background: white;
-  color: var(--verde);
-  font: inherit;
-  cursor: pointer;
-}
 .mod-acciones {
   display: flex;
   justify-content: flex-end;
@@ -299,12 +302,20 @@
   gap: 10px;
   min-width: 0;
 }
-.mod-evidencia button {
-  background: transparent;
-  border: 0;
+.mod-evidencia-imagen {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f4f7f5;
+}
+.mod-evidencia-imagen button {
+  position: relative;
+  display: block;
+  width: 100%;
   padding: 0;
-  color: var(--verde);
-  cursor: pointer;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
   font: inherit;
 }
 .mod-evidencia img {
@@ -312,7 +323,45 @@
   width: 100%;
   height: 170px;
   object-fit: contain;
-  background: #f4f7f5;
+  transition: transform 0.2s ease;
+}
+.mod-evidencia-imagen button:hover img {
+  transform: scale(1.03);
+}
+.mod-evidencia-lupa {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--verde);
+  box-shadow: 0 1px 4px rgba(18, 58, 43, 0.25);
+}
+.mod-evidencia-imagen button:hover .mod-evidencia-lupa,
+.mod-evidencia-imagen button:focus-visible .mod-evidencia-lupa {
+  background: var(--verde);
+  color: #fff;
+}
+.mod-evidencia-imagen button:focus-visible {
+  outline: 2px solid var(--verde);
+  outline-offset: -2px;
+}
+.mod-evidencia-imagen .mod-insignia {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 10px;
+  box-shadow: 0 1px 4px rgba(18, 58, 43, 0.2);
+  font-size: 11px;
+  font-weight: 600;
+}
+.mod-evidencia-sin-texto {
+  color: var(--texto-suave);
+  font-style: italic;
 }
 .mod-evidencia p {
   font-size: 12px;
@@ -401,13 +450,42 @@
   font-size: 17px;
   margin: 0;
 }
+.mod-filtros-reporte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mod-filtro-fecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+.mod-filtro-fecha input[type='date'] {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--texto);
+  font: inherit;
+}
+.mod-nota-exportacion {
+  margin: 0 0 14px;
+  padding: 0 20px;
+  font-size: 12px;
+  color: var(--texto-secundario);
+  line-height: 1.5;
+}
 .mod-fieldset {
   border: 0;
   padding: 0;
   margin: 0;
 }
 
-/* Formularios de modal en bloques numerados */
+/* Formularios de modal en bloques numerados. */
 .mod-formulario-bloques {
   gap: 14px;
 }
@@ -462,4 +540,61 @@
   .mod-bloque {
     padding: 12px;
   }
+}
+
+/* Panel de métricas de fallas frecuentes (RF26). */
+.mod-fallas-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.mod-fallas-encabezado h2 {
+  margin: 0 0 6px;
+}
+.mod-fallas-subtitulo {
+  margin: 0;
+  font-size: 12px;
+  color: var(--texto-secundario);
+  line-height: 1.5;
+  max-width: 68ch;
+}
+.mod-fallas-kpis {
+  margin-bottom: 16px;
+}
+.mod-tabs-lista {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  border-block-end: 1px solid var(--borde);
+  max-inline-size: 100%;
+  scroll-snap-type: inline proximity;
+}
+.mod-tabs-lista [role='tab'] {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  border: 0;
+  background: transparent;
+  color: var(--texto-secundario);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mod-tabs-lista [role='tab'][aria-selected='true'] {
+  color: var(--verde);
+}
+.mod-tabs-lista [role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--verde);
+}
+.mod-tabpanel-cuerpo {
+  margin-top: 8px;
 }

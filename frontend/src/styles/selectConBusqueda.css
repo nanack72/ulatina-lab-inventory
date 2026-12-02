@@ -27,8 +27,8 @@
   min-width: 0;
 }
 .mod-requerido {
-  color: #c62828;
-  font-weight: 400;
+  color: var(--peligro);
+  font-weight: 700;
 }
 .seleccion-buscable-busqueda input:focus-visible {
   outline: 2px solid var(--verde);

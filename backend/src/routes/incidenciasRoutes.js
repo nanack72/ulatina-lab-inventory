@@ -24,15 +24,17 @@ const ROLES_OPERATIVOS = [
   'Técnico',
 ];
 
+const ROLES_REPORTE_INCIDENCIA = [...ROLES_OPERATIVOS, 'Profesor', 'Profesora', 'Docente'];
+
 router.use(verificarToken);
 
-// 1. GET /api/incidencias -> Listar incidencias con filtros
+// 1. GET /api/incidencias -> Listar incidencias con filtros.
 router.get('/', obtenerIncidencias);
 
-// 2. POST /api/incidencias -> Registrar reporte de falla
-router.post('/', permitirRoles(...ROLES_OPERATIVOS), crearIncidencia);
+// 2. POST /api/incidencias -> Registrar reporte de falla (operativos y docentes).
+router.post('/', permitirRoles(...ROLES_REPORTE_INCIDENCIA), crearIncidencia);
 
-// 3. PATCH /api/incidencias/:id/estado -> Modificar estado operativo
+// 3. PATCH /api/incidencias/:id/estado -> Modificar estado operativo.
 router.patch('/:id/estado', permitirRoles(...ROLES_OPERATIVOS), actualizarEstadoIncidencia);
 
 module.exports = router;

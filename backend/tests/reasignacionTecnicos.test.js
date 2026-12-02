@@ -80,27 +80,27 @@ test('RN15: bloqueo y reasignación de órdenes abiertas en darBajaUsuario (DELE
 
   await t.test('rechaza sustituto inactivo, con rol de consulta, del mismo usuario o sin acceso al laboratorio', async () => {
     await reiniciar();
-    // Mismo usuario -> 400
+    // Mismo usuario -> 400.
     await assert.rejects(
       () => darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 2 }),
       (err) => err.status === 400
     );
-    // Inactivo -> 409
+    // Inactivo -> 409.
     await assert.rejects(
       () => darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 4 }),
       (err) => err.status === 409
     );
-    // Rol Consulta no autorizado -> 409
+    // Rol Consulta no autorizado -> 409.
     await assert.rejects(
       () => darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 5 }),
       (err) => err.status === 409
     );
-    // Técnico asignado solo a Lab 2 (órdenes están en Lab 1) -> 409
+    // Técnico asignado solo a Lab 2 (órdenes están en Lab 1) -> 409.
     await assert.rejects(
       () => darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 6 }),
       (err) => err.status === 409
     );
-    // Ninguna orden debió alterarse
+    // Ninguna orden debió alterarse.
     const abiertas = await db.query(
       "SELECT COUNT(*)::int AS n FROM bitacora_mantenimiento WHERE id_usuario_tecnico = 2 AND estado_mantenimiento <> 'Completado'"
     );
@@ -124,16 +124,40 @@ test('RN15: bloqueo y reasignación de órdenes abiertas en darBajaUsuario (DELE
     ]);
   });
 
-  await t.test('permite reasignar a un Coordinador con acceso global sin asignación manual de laboratorio', async () => {
-    await reiniciar();
-    const res = await darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 7 });
-    assert.equal(res.accion, 'desactivado');
-    assert.equal(res.ordenes_reasignadas, 2);
-    const reasignadas = await db.query(
-      'SELECT COUNT(*)::int AS n FROM bitacora_mantenimiento WHERE id_usuario_tecnico = 7'
-    );
-    assert.equal(reasignadas.rows[0].n, 2);
-  });
+  await t.test(
+    'rechaza reasignar a un Coordinador sin el laboratorio asignado y permite a Superadministrador o Coordinador con ese laboratorio',
+    async () => {
+      await reiniciar();
+      // Coordinador (7) sin asignación al Lab 1 -> 409 (solo Superadministrador tiene acceso global).
+      await assert.rejects(
+        () => darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 7 }),
+        (err) => err.status === 409
+      );
+
+      // Si al Coordinador (7) se le asigna el Lab 1, sí puede recibir las órdenes abiertas.
+      await db.exec(`
+        INSERT INTO usuario_sede VALUES (13, 7, 1);
+        INSERT INTO usuario_laboratorio VALUES (13, 1);
+      `);
+      const resCoord = await darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 7 });
+      assert.equal(resCoord.accion, 'desactivado');
+      assert.equal(resCoord.ordenes_reasignadas, 2);
+      const reasignadasCoord = await db.query(
+        'SELECT COUNT(*)::int AS n FROM bitacora_mantenimiento WHERE id_usuario_tecnico = 7'
+      );
+      assert.equal(reasignadasCoord.rows[0].n, 2);
+
+      // Superadministrador (1) conserva acceso global sin asignación manual de laboratorio.
+      await reiniciar();
+      const resSuper = await darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 1 });
+      assert.equal(resSuper.accion, 'desactivado');
+      assert.equal(resSuper.ordenes_reasignadas, 2);
+      const reasignadasSuper = await db.query(
+        'SELECT COUNT(*)::int AS n FROM bitacora_mantenimiento WHERE id_usuario_tecnico = 1'
+      );
+      assert.equal(reasignadasSuper.rows[0].n, 2);
+    }
+  );
 });
 
 test('RN15: endpoints HTTP GET/PUT/DELETE en usuariosRoutes.js protegen ambas puertas', async (t) => {
@@ -227,14 +251,14 @@ test('RN15: endpoints HTTP GET/PUT/DELETE en usuariosRoutes.js protegen ambas pu
   t.after(() => new Promise((resolve) => servidor.close(resolve)));
   const baseUrl = `http://127.0.0.1:${servidor.address().port}/api/admin/usuarios`;
 
-  // 1. GET / incluye ordenes_abiertas por usuario
+  // 1. GET / incluye ordenes_abiertas por usuario.
   const respLista = await fetch(baseUrl);
   assert.equal(respLista.status, 200);
   const lista = await respLista.json();
   const tecSaliente = lista.data.find((u) => u.id_usuario === 2);
   assert.equal(tecSaliente.ordenes_abiertas, 1);
 
-  // 2. PUT /:id con activo: false sin sustituto -> 409 con ordenes_abiertas
+  // 2. PUT /:id con activo: false sin sustituto -> 409 con ordenes_abiertas.
   const payloadBase = {
     nombre_completo: 'Técnico Saliente',
     correo_institucional: 'tec1@ulatina.cr',
@@ -256,7 +280,7 @@ test('RN15: endpoints HTTP GET/PUT/DELETE en usuariosRoutes.js protegen ambas pu
   assert.equal(jsonBloqueado.codigo, 'ORDENES_ABIERTAS');
   assert.equal(jsonBloqueado.ordenes_abiertas, 1);
 
-  // 3. PUT /:id con activo: false e id_tecnico_sustituto -> 200 y reasigna solo abiertas
+  // 3. PUT /:id con activo: false e id_tecnico_sustituto -> 200 y reasigna solo abiertas.
   const respPutOk = await fetch(`${baseUrl}/2`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -276,7 +300,7 @@ test('RN15: endpoints HTTP GET/PUT/DELETE en usuariosRoutes.js protegen ambas pu
     { id_bitacora: 202, id_usuario_tecnico: 2 },
   ]);
 
-  // 4. DELETE /:id acepta id_tecnico_sustituto desde req.query
+  // 4. DELETE /:id acepta id_tecnico_sustituto desde req.query.
   const respDeleteQuery = await fetch(`${baseUrl}/4?id_tecnico_sustituto=3`, {
     method: 'DELETE',
   });
@@ -335,7 +359,7 @@ test('Migración 009 habilita UPDATE(id_usuario_tecnico) a pes_runtime sin conce
 
   const pool = crearPoolPglite(db);
 
-  // Antes de aplicar 009, pes_runtime no puede actualizar id_usuario_tecnico -> 503
+  // Antes de aplicar 009, pes_runtime no puede actualizar id_usuario_tecnico -> 503.
   await db.exec('SET ROLE pes_runtime');
   await assert.rejects(
     () => darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 3 }),
@@ -343,7 +367,7 @@ test('Migración 009 habilita UPDATE(id_usuario_tecnico) a pes_runtime sin conce
   );
   await db.exec('RESET ROLE');
 
-  // Tras aplicar 009, pes_runtime sí puede reasignar y sigue sin permiso DELETE
+  // Tras aplicar 009, pes_runtime sí puede reasignar y sigue sin permiso DELETE.
   await db.exec(mig009);
   await db.exec('SET ROLE pes_runtime');
   const res = await darBajaUsuario(pool, '2', 1, { idTecnicoSustituto: 3 });

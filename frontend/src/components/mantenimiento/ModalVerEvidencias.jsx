@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Lock, CheckCircle2, AlertCircle, Upload } from 'lucide-react';
+import { Lock, CheckCircle2, AlertCircle, Upload, Maximize2 } from 'lucide-react';
 import { DialogoModulo, Aviso, Insignia, PaginacionModulo } from '../comunes/Modulo';
 import ImagenProtegida from '../comunes/ImagenProtegida';
 import { useListadoModulo } from '../../hooks/useListadoModulo';
@@ -8,6 +8,8 @@ import {
   subirEvidenciaFotografica,
 } from '../../services/evidenciasService';
 import { formatearFechaMantenimiento } from '../../utils/mantenimiento';
+
+const TONO_EVIDENCIA = { Antes: 'ambar', Durante: 'neutral', Después: 'verde' };
 
 const normalizarTipo = (texto) =>
   String(texto || '')
@@ -21,6 +23,7 @@ export default function ModalVerEvidencias({
   abierto,
   alCerrar,
   alSubirEvidencia,
+  puedeSubirEvidencia = true,
   token,
 }) {
   const [ampliada, setAmpliada] = useState(null),
@@ -149,16 +152,25 @@ export default function ModalVerEvidencias({
             <div className="mod-galeria">
               {lista.slice((actual - 1) * 6, actual * 6).map((e) => (
                 <article className="mod-evidencia" key={e.id_evidencia}>
-                  <button
-                    type="button"
-                    aria-label={'Ampliar fotografía: ' + e.tipo_evidencia}
-                    onClick={() => setAmpliada(e)}
-                  >
-                    <ImagenProtegida evidencia={e} token={token} />
-                    <span>Ampliar foto</span>
-                  </button>
-                  <Insignia>{e.tipo_evidencia}</Insignia>
-                  <p>{e.descripcion || 'Sin descripción'}</p>
+                  <div className="mod-evidencia-imagen">
+                    <button
+                      type="button"
+                      aria-label={'Ampliar fotografía: ' + e.tipo_evidencia}
+                      title="Ampliar"
+                      onClick={() => setAmpliada(e)}
+                    >
+                      <ImagenProtegida evidencia={e} token={token} />
+                      <span className="mod-evidencia-lupa" aria-hidden="true">
+                        <Maximize2 size={15} />
+                      </span>
+                    </button>
+                    <Insignia tono={TONO_EVIDENCIA[e.tipo_evidencia] || 'neutral'}>
+                      {e.tipo_evidencia}
+                    </Insignia>
+                  </div>
+                  <p className={e.descripcion ? undefined : 'mod-evidencia-sin-texto'}>
+                    {e.descripcion || 'Sin descripción'}
+                  </p>
                   <small>{formatearFechaMantenimiento(e.fecha_subida)}</small>
                 </article>
               ))}
@@ -171,7 +183,7 @@ export default function ModalVerEvidencias({
             />
           </>
         )}
-        {!ordenFinalizada && (
+        {!ordenFinalizada && puedeSubirEvidencia && (
           <form className="mod-formulario mant-evidencias-subir" onSubmit={manejarSubida}>
             <h3 className="mant-evidencia-titulo">
               <Upload size={16} aria-hidden="true" />

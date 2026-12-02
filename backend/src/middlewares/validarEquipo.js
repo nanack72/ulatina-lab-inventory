@@ -11,22 +11,22 @@ const validarEquipo = (req, res, next) => {
 
   const errores = [];
 
-  // Validar el nombre del equipo
+  // Validar el nombre del equipo.
   if (typeof nombre !== 'string' || !nombre.trim()) {
     errores.push('El nombre del equipo es obligatorio');
   }
 
-  // Validar número de serie
+  // Validar número de serie.
   if (typeof numero_serie !== 'string' || !numero_serie.trim()) {
     errores.push('El número de serie es obligatorio');
   }
 
-  // Validar placa institucional
+  // Validar placa institucional.
   if (typeof placa_institucional !== 'string' || !placa_institucional.trim()) {
     errores.push('La placa institucional es obligatoria');
   }
 
-  // Validar identificadores
+  // Validar identificadores.
   const validarId = (valor) => Number.isSafeInteger(valor) && valor > 0;
 
   if (!validarId(id_laboratorio)) {
@@ -41,7 +41,7 @@ const validarEquipo = (req, res, next) => {
     errores.push('El estado no es válido');
   }
 
-  // Validar año, cuando se proporciona
+  // Validar año, cuando se proporciona.
   if (
     anio !== undefined &&
     anio !== null &&

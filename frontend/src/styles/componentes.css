@@ -1,10 +1,10 @@
-/* 
-   COMPONENTES COMPARTIDOS
-   Uso:  <button className="btn btn-primario">Guardar</button>
-   Variantes: btn-primario | btn-secundario | btn-contorno
-              btn-peligro  | btn-icono (cuadrado, solo ícono)
-   Tamaños: btn-sm (pequeño) | btn-lg (botones de encabezado)
-    */
+/*
+ * COMPONENTES COMPARTIDOS
+ * Uso:  <button className="btn btn-primario">Guardar</button>
+ * Variantes: btn-primario | btn-secundario | btn-contorno
+ *            btn-peligro  | btn-icono (cuadrado, solo ícono)
+ * Tamaños: btn-sm (pequeño) | btn-lg (botones de encabezado).
+ */
 
 .btn {
   display: inline-flex;
@@ -46,7 +46,7 @@
   outline-offset: 2px;
 }
 
-/* Primario: acción principal (fondo verde) */
+/* Primario: acción principal (fondo verde). */
 .btn-primario {
   border-color: var(--verde);
   background: var(--verde);
@@ -58,7 +58,7 @@
   background: var(--verde-hover);
 }
 
-/* Secundario: acción neutra (fondo blanco) */
+/* Secundario: acción neutra (fondo blanco). */
 .btn-secundario {
   border-color: var(--borde);
   background: var(--blanco);
@@ -69,7 +69,7 @@
   background: var(--verde-suave);
 }
 
-/* Contorno: acción alternativa con borde verde */
+/* Contorno: acción alternativa con borde verde. */
 .btn-contorno {
   border-color: var(--verde);
   background: var(--blanco);
@@ -80,7 +80,7 @@
   background: var(--verde-suave);
 }
 
-/* Peligro */
+/* Peligro. */
 .btn-peligro {
   border-color: var(--peligro);
   background: var(--peligro);
@@ -106,4 +106,30 @@
 
 .btn-icono.btn-lg {
   width: var(--alto-lg);
+}
+
+/* Selector de archivo: un solo estilo para toda la aplicación. */
+input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--texto-secundario);
+}
+
+input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 0 14px;
+  height: var(--alto-md);
+  border: 1px solid var(--verde);
+  border-radius: var(--radio-sm);
+  background: var(--blanco);
+  color: var(--verde);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+input[type='file']:hover::file-selector-button {
+  background: var(--verde-suave);
 }

@@ -12,6 +12,7 @@ export default function TablaIncidencias({
   cargando,
   alCambiarEstado,
   actualizandoId,
+  puedeCambiarEstado = true,
 }) {
   if (cargando)
     return (
@@ -71,18 +72,24 @@ export default function TablaIncidencias({
                 <small>{i.nombre_laboratorio}</small>
               </td>
               <td>
-                <select
-                  className={`mod-select-estado mod-insignia-${TONO_ESTADO[i.estado_incidencia] || 'neutral'}`}
-                  name={'estado-' + i.id_incidencia}
-                  aria-label={'Estado de ' + i.titulo}
-                  value={i.estado_incidencia}
-                  disabled={actualizandoId !== null && actualizandoId !== undefined}
-                  onChange={(e) => alCambiarEstado(i.id_incidencia, e.target.value)}
-                >
-                  {ESTADOS_INCIDENCIA.map((e) => (
-                    <option key={e}>{e}</option>
-                  ))}
-                </select>
+                {puedeCambiarEstado ? (
+                  <select
+                    className={`mod-select-estado mod-insignia-${TONO_ESTADO[i.estado_incidencia] || 'neutral'}`}
+                    name={'estado-' + i.id_incidencia}
+                    aria-label={'Estado de ' + i.titulo}
+                    value={i.estado_incidencia}
+                    disabled={actualizandoId !== null && actualizandoId !== undefined}
+                    onChange={(e) => alCambiarEstado(i.id_incidencia, e.target.value)}
+                  >
+                    {ESTADOS_INCIDENCIA.map((e) => (
+                      <option key={e}>{e}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <Insignia tono={TONO_ESTADO[i.estado_incidencia] || 'neutral'}>
+                    {i.estado_incidencia}
+                  </Insignia>
+                )}
               </td>
               <td>{i.reportado_por}</td>
               <td>{formatearFechaIncidencia(i.fecha_reporte)}</td>

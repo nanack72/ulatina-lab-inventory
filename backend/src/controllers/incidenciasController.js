@@ -1,7 +1,8 @@
 const pool = require('../config/database');
 const { verificarAccesoEquipo } = require('../utils/accesoEquipos');
+const { tieneAccesoGlobal } = require('../utils/alcanceUsuario');
 
-// Valores canónicos con tilde
+// Valores canónicos con tilde.
 const PRIORIDADES_VALIDAS = ['Baja', 'Media', 'Alta', 'Crítica'];
 const ESTADOS_VALIDOS = ['Abierta', 'En Revisión', 'Resuelta', 'Descartada'];
 
@@ -18,10 +19,7 @@ const esIdValido = (valor) =>
   /^[1-9]\d*$/.test(String(valor ?? '').trim()) &&
   Number.isSafeInteger(Number(valor));
 
-const esUsuarioAdmin = (rol) =>
-  ['superadministrador', 'administrador', 'admin', 'coordinador', 'director'].includes(
-    normalizar(rol)
-  );
+const esUsuarioAdmin = (rol) => tieneAccesoGlobal(rol);
 
 /**
  * 1. REGISTRAR INCIDENCIA
@@ -84,7 +82,7 @@ const crearIncidencia = async (req, res) => {
 
     const equipoId = Number(id_equipo);
 
-    // Verificar que el equipo exista y no esté eliminado ni dado de baja
+    // Verificar que el equipo exista y no esté eliminado ni dado de baja.
     cliente = await pool.connect();
     await cliente.query('BEGIN');
     const equipoRes = await cliente.query(
@@ -115,7 +113,7 @@ const crearIncidencia = async (req, res) => {
       });
     }
 
-    // Si es técnico, validar asignación al laboratorio
+    // Si es técnico, validar asignación al laboratorio.
     if (!esUsuarioAdmin(req.usuario.rol)) {
       const acceso = await verificarAccesoEquipo(equipoId, req.usuario);
       if (!acceso) {
@@ -181,7 +179,7 @@ const obtenerIncidencias = async (req, res) => {
     const condiciones = ['1=1'];
     const valores = [];
 
-    // Control de acceso RBAC
+    // Control de acceso RBAC.
     if (!esUsuarioAdmin(req.usuario.rol)) {
       valores.push(Number(req.usuario.idUsuario));
       condiciones.push(`
@@ -317,7 +315,7 @@ const actualizarEstadoIncidencia = async (req, res) => {
 
     const idIncidencia = Number(id);
 
-    // 1. Verificar existencia de la incidencia y obtener su id_equipo
+    // 1. Verificar existencia de la incidencia y obtener su id_equipo.
     const incidenciaExistente = await pool.query(
       `SELECT id_incidencia, id_equipo
        FROM public.incidencia_reporte
@@ -332,7 +330,7 @@ const actualizarEstadoIncidencia = async (req, res) => {
       });
     }
 
-    // 2. Validar RBAC por laboratorio para usuarios técnicos (previene IDOR)
+    // 2. Validar RBAC por laboratorio para usuarios técnicos (previene IDOR).
     if (!esUsuarioAdmin(req.usuario.rol)) {
       const tieneAcceso = await verificarAccesoEquipo(
         incidenciaExistente.rows[0].id_equipo,

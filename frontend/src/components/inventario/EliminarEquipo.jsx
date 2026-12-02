@@ -60,7 +60,12 @@ export default function EliminarEquipo({ equipo, token, onCerrar, onEliminado, o
         </p>
         <p>Placa: {original.placa_institucional || equipo.placa || 'Sin placa'}</p>
         <p>Se quitará del inventario. Sus datos, fotos e historial se conservarán.</p>
-        <label htmlFor="motivo-eliminar-equipo">Motivo de eliminación *</label>
+        <label htmlFor="motivo-eliminar-equipo">
+          Motivo de eliminación{' '}
+          <span className="mod-requerido" aria-hidden="true">
+            *
+          </span>
+        </label>
         <textarea
           id="motivo-eliminar-equipo"
           required

@@ -1,6 +1,4 @@
-/* 
-   DETALLE DEL EQUIPO
-    */
+/* DETALLE DEL EQUIPO */
 
 /* 1. VARIABLES Y CONTENEDOR */
 
@@ -501,9 +499,7 @@
   }
 }
 
-/* 
-   MENÚ MÁS ACCIONES
-    */
+/* MENÚ MÁS ACCIONES */
 
 .detalle-menu-acciones {
   position: relative;
@@ -572,13 +568,13 @@
 }
 
 .detalle-menu-opciones button.detalle-accion-eliminar {
-  color: #b42318;
+  color: var(--peligro);
   border-top: 1px solid #e2e8e5;
   margin-top: 4px;
 }
 .detalle-menu-opciones button.detalle-accion-eliminar:hover {
   background: #fff1f0;
-  color: #b42318;
+  color: var(--peligro);
 }
 
 /* Giro de la flecha según la apertura del menú de acciones. */

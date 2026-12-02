@@ -2,140 +2,23 @@ const pool = require('../config/database');
 const { listarMantenimientos } = require('../services/mantenimientosListado');
 const { validarEntradaMantenimiento } = require('../utils/validacionMantenimiento');
 const { verificarAccesoEquipo } = require('../utils/accesoEquipos');
-
-const normalizarTexto = (texto) =>
-  String(texto ?? '')
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+const { tieneAccesoGlobal } = require('../utils/alcanceUsuario');
+const {
+  normalizarTexto,
+  esEstadoBaja,
+  resolverEstadoPorNombre,
+  validarEvidenciasParaCierre,
+} = require('../services/reglasMantenimiento');
 
 /**
- * Roles con visibilidad global sobre sedes y laboratorios.
- * Coherente con incidencias, evidencias y reportes.
+ * Únicamente el Superadministrador posee acceso global sobre sedes y laboratorios.
+ * Coherente con inventario, dashboard, incidencias, evidencias y reportes.
  *
  * @param {string} rol - Rol actual del usuario
  * @returns {boolean}
  */
-const esUsuarioAdministrador = (rol) =>
-  ['superadministrador', 'administrador', 'admin', 'coordinador', 'director'].includes(
-    normalizarTexto(rol)
-  );
+const esUsuarioAdministrador = (rol) => tieneAccesoGlobal(rol);
 
-const esEstadoBaja = (nombreEstado) => {
-  const n = normalizarTexto(nombreEstado);
-  return n.includes('baja') || n.includes('retirad') || n.includes('eliminad');
-};
-
-/**
- * Busca un estado en public.estado por nombre (insensible a mayúsculas/tildes).
- * Si se indica descripcionSiCrear y aún no existe en el catálogo, lo crea.
- */
-const resolverEstadoPorNombre = async (client, nombreBuscado, descripcionSiCrear = null) => {
-  const consulta = await client.query(
-    `
-        SELECT id_estado, nombre
-        FROM public.estado
-        WHERE LOWER(TRIM(nombre)) = LOWER(TRIM($1))
-        LIMIT 1
-        `,
-    [nombreBuscado]
-  );
-
-  if (consulta.rowCount > 0) {
-    return consulta.rows[0];
-  }
-
-  if (descripcionSiCrear) {
-    const creado = await client.query(
-      `
-            INSERT INTO public.estado (nombre, descripcion)
-            VALUES ($1, $2)
-            ON CONFLICT DO NOTHING
-            RETURNING id_estado, nombre
-            `,
-      [nombreBuscado, descripcionSiCrear]
-    );
-
-    if (creado.rowCount > 0) {
-      return creado.rows[0];
-    }
-
-    const reintento = await client.query(
-      `
-            SELECT id_estado, nombre
-            FROM public.estado
-            WHERE LOWER(TRIM(nombre)) = LOWER(TRIM($1))
-            LIMIT 1
-            `,
-      [nombreBuscado]
-    );
-
-    return reintento.rows[0] || null;
-  }
-
-  return null;
-};
-
-/**
- * Valida las evidencias fotográficas requeridas antes de marcar una orden
- * como Completado (RN14 y RU09):
- * - Correctivo: exige al menos una foto 'Antes' y una foto 'Después'.
- * - Preventivo: exige al menos una fotografía de evidencia.
- */
-const validarEvidenciasParaCierre = async (client, idBitacora, tipoMantenimiento) => {
-  const evidenciasRes = await client.query(
-    `
-        SELECT tipo_evidencia
-        FROM public.evidencia_fotografica
-        WHERE id_bitacora = $1
-        `,
-    [idBitacora]
-  );
-
-  const tipos = evidenciasRes.rows.map((fila) => normalizarTexto(fila.tipo_evidencia));
-
-  if (normalizarTexto(tipoMantenimiento) === 'correctivo') {
-    const faltantes = [];
-    if (!tipos.includes('antes')) faltantes.push('Antes');
-    if (!tipos.includes('despues')) faltantes.push('Después');
-
-    if (faltantes.length > 0) {
-      return {
-        valido: false,
-        mensaje: `Para finalizar un mantenimiento correctivo debe adjuntar evidencia fotográfica "Antes" y "Después". Faltan: ${faltantes.join(' y ')}.`,
-      };
-    }
-
-    return { valido: true };
-  }
-
-  if (tipos.length === 0) {
-    return {
-      valido: false,
-      mensaje:
-        'Para finalizar una orden de mantenimiento debe adjuntar al menos una fotografía de evidencia.',
-    };
-  }
-
-  return { valido: true };
-};
-
-/**
- * 1. REGISTRAR MANTENIMIENTO
- * POST /api/mantenimientos
- *
- * Registra una intervención técnica preventiva o correctiva.
- *
- * Si se solicita un cambio de estado del equipo, se realiza
- * una transacción que:
- * - Inserta la bitácora de mantenimiento.
- * - Actualiza el estado del equipo.
- * - Registra la trazabilidad mediante el trigger de PostgreSQL.
- *
- * Los usuarios no superadministradores deben tener acceso
- * al laboratorio al que pertenece el equipo.
- */
 const crearMantenimiento = async (req, res) => {
   const invalido = validarEntradaMantenimiento(req.body, false);
   if (invalido) return res.status(400).json({ success: false, message: invalido });
@@ -150,7 +33,7 @@ const crearMantenimiento = async (req, res) => {
     motivo_cambio_estado,
   } = req.body;
 
-  // 1. Validar campos obligatorios
+  // 1. Validar campos obligatorios.
   if (!id_equipo || !tipo_mantenimiento || !descripcion_trabajo || !descripcion_trabajo.trim()) {
     return res.status(400).json({
       success: false,
@@ -158,7 +41,7 @@ const crearMantenimiento = async (req, res) => {
     });
   }
 
-  // 2. Validar identificador del equipo
+  // 2. Validar identificador del equipo.
   const equipoId = parseInt(id_equipo, 10);
 
   if (isNaN(equipoId) || equipoId <= 0) {
@@ -168,7 +51,7 @@ const crearMantenimiento = async (req, res) => {
     });
   }
 
-  // 3. Validar tipo de mantenimiento
+  // 3. Validar tipo de mantenimiento.
   const tiposValidos = ['Preventivo', 'Correctivo'];
 
   const tipoEncontrado = tiposValidos.find(
@@ -182,7 +65,7 @@ const crearMantenimiento = async (req, res) => {
     });
   }
 
-  // 4. Validar estado del mantenimiento
+  // 4. Validar estado del mantenimiento.
   // Por defecto inicia 'En Proceso' porque requiere evidencia previa al cierre (RN14).
   const estadosMantenimientoValidos = ['Completado', 'En Proceso', 'Pendiente Repuesto'];
 
@@ -212,7 +95,7 @@ const crearMantenimiento = async (req, res) => {
     });
   }
 
-  // 5. Validar horas invertidas
+  // 5. Validar horas invertidas.
   let horasFinales = 0.0;
 
   if (horas_invertidas !== undefined && horas_invertidas !== null && horas_invertidas !== '') {
@@ -228,12 +111,12 @@ const crearMantenimiento = async (req, res) => {
     horasFinales = Number(parsedHoras.toFixed(2));
   }
 
-  // El usuario responsable se obtiene del JWT validado
+  // El usuario responsable se obtiene del JWT validado.
   const idUsuarioTecnico = req.usuario.idUsuario;
   const esAdmin = esUsuarioAdministrador(req.usuario.rol);
 
   try {
-    // 6. Consultar existencia y ubicación del equipo
+    // 6. Consultar existencia y ubicación del equipo.
     const equipoConsulta = await pool.query(
       `
             SELECT
@@ -270,7 +153,7 @@ const crearMantenimiento = async (req, res) => {
       });
     }
 
-    // 7. Control de acceso por laboratorio
+    // 7. Control de acceso por laboratorio.
     // El Superadministrador tiene acceso global.
     // Los demás usuarios deben estar autorizados.
     if (!esAdmin) {
@@ -284,7 +167,7 @@ const crearMantenimiento = async (req, res) => {
       }
     }
 
-    // 8. Validar nuevo estado del equipo
+    // 8. Validar nuevo estado del equipo.
     let nuevoEstadoId = null;
 
     if (id_nuevo_estado !== undefined && id_nuevo_estado !== null && id_nuevo_estado !== '') {
@@ -314,13 +197,13 @@ const crearMantenimiento = async (req, res) => {
       }
     }
 
-    // 9. Transacción de mantenimiento, concurrencia (RN16), estado automático (RF21/RN12) y auditoría
+    // 9. Transacción de mantenimiento, concurrencia (RN16), estado automático (RF21/RN12) y auditoría.
     const client = await pool.connect();
 
     try {
       await client.query('BEGIN');
 
-      // Bloquear la fila del equipo para proteger contra solicitudes simultáneas (RN16)
+      // Bloquear la fila del equipo para proteger contra solicitudes simultáneas (RN16).
       const equipoBloqueadoRes = await client.query(
         `
                 SELECT
@@ -347,7 +230,7 @@ const crearMantenimiento = async (req, res) => {
 
       const equipoBloqueado = equipoBloqueadoRes.rows[0];
 
-      // Impedir mantenimientos nuevos sobre equipos eliminados lógicamente
+      // Impedir mantenimientos nuevos sobre equipos eliminados lógicamente.
       if (equipoBloqueado.eliminado_en !== null && equipoBloqueado.eliminado_en !== undefined) {
         await client.query('ROLLBACK');
         return res.status(409).json({
@@ -356,7 +239,7 @@ const crearMantenimiento = async (req, res) => {
         });
       }
 
-      // Impedir mantenimientos nuevos sobre equipos dados de baja
+      // Impedir mantenimientos nuevos sobre equipos dados de baja.
       if (esEstadoBaja(equipoBloqueado.estado_actual)) {
         await client.query('ROLLBACK');
         return res.status(409).json({
@@ -365,7 +248,9 @@ const crearMantenimiento = async (req, res) => {
         });
       }
 
-      // RN16: impedir abrir un segundo correctivo mientras ya exista uno en curso
+      let estadoForzadoPorCorrectivo = false;
+
+      // RN16: impedir abrir un segundo correctivo mientras ya exista uno en curso.
       if (tipoEncontrado === 'Correctivo') {
         const correctivoActivo = await client.query(
           `
@@ -388,26 +273,58 @@ const crearMantenimiento = async (req, res) => {
           });
         }
 
-        // RF21 / RN12: al abrir un correctivo, pasar el equipo automáticamente a 'En mantenimiento'
-        if (!nuevoEstadoId) {
+        // RF21 / RN12: al abrir un correctivo, pasar el equipo siempre a 'En mantenimiento'
+        // aunque la solicitud incluya un id_nuevo_estado distinto (ej. Operativo).
+        const estadoMantenimiento = await resolverEstadoPorNombre(
+          client,
+          'En mantenimiento',
+          'Equipo retirado temporalmente del uso por mantenimiento correctivo'
+        );
+
+        if (!estadoMantenimiento) {
+          throw new Error('No se pudo resolver el estado de mantenimiento.');
+        }
+
+        if (nuevoEstadoId !== null && nuevoEstadoId !== estadoMantenimiento.id_estado) {
+          estadoForzadoPorCorrectivo = true;
+        }
+        nuevoEstadoId = estadoMantenimiento.id_estado;
+      } else if (nuevoEstadoId !== null) {
+        // Un preventivo con id_nuevo_estado tampoco puede liberar un equipo con correctivo activo.
+        const correctivoActivo = await client.query(
+          `
+                    SELECT 1
+                    FROM public.bitacora_mantenimiento
+                    WHERE id_equipo = $1
+                      AND LOWER(TRIM(tipo_mantenimiento)) = 'correctivo'
+                      AND LOWER(TRIM(estado_mantenimiento)) IN ('en proceso', 'pendiente repuesto')
+                    LIMIT 1
+                    `,
+          [equipoId]
+        );
+
+        if (correctivoActivo.rowCount > 0) {
           const estadoMantenimiento = await resolverEstadoPorNombre(
             client,
             'En mantenimiento',
-            'Equipo retirado temporalmente del uso por mantenimiento correctivo'
+            'Equipo con mantenimiento correctivo pendiente'
           );
-
-          if (estadoMantenimiento) {
-            nuevoEstadoId = estadoMantenimiento.id_estado;
+          if (!estadoMantenimiento) {
+            throw new Error('No se pudo resolver el estado de mantenimiento.');
           }
+          if (nuevoEstadoId !== estadoMantenimiento.id_estado) {
+            estadoForzadoPorCorrectivo = true;
+          }
+          nuevoEstadoId = estadoMantenimiento.id_estado;
         }
       }
 
-      // Usuario responsable para los triggers de auditoría
+      // Usuario responsable para los triggers de auditoría.
       await client.query("SELECT set_config('app.usuario_id', $1, true)", [
         String(idUsuarioTecnico),
       ]);
 
-      // Registrar mantenimiento
+      // Registrar mantenimiento.
       const insertBitacoraQuery = `
                 INSERT INTO public.bitacora_mantenimiento (
                     id_equipo,
@@ -440,9 +357,9 @@ const crearMantenimiento = async (req, res) => {
 
       const mantenimientoCreado = resultadoBitacora.rows[0];
 
-      let auditoriaEstado = null;
+      let cambioEstadoInfo = null;
 
-      // Cambiar estado del equipo si corresponde
+      // Cambiar estado del equipo si corresponde.
       if (nuevoEstadoId && nuevoEstadoId !== equipoBloqueado.id_estado) {
         await client.query(
           `
@@ -453,16 +370,16 @@ const crearMantenimiento = async (req, res) => {
           [nuevoEstadoId, equipoId]
         );
 
-        // Descripción del cambio para el historial
+        // Descripción del cambio para el historial.
         const motivoFinal =
-          motivo_cambio_estado && motivo_cambio_estado.trim()
+          !estadoForzadoPorCorrectivo && motivo_cambio_estado && motivo_cambio_estado.trim()
             ? motivo_cambio_estado.trim().slice(0, 255)
             : `Cambio automático por mantenimiento #${mantenimientoCreado.id_bitacora} (${tipoEncontrado} - ${estadoMantenimientoFinal})`.slice(
                 0,
                 255
               );
 
-        // Completar el motivo del historial generado por el trigger
+        // Completar el motivo del historial generado por el trigger.
         const resultadoHistorial = await client.query(
           `
                     UPDATE public.historial_estado
@@ -479,7 +396,11 @@ const crearMantenimiento = async (req, res) => {
           [motivoFinal, equipoId]
         );
 
-        auditoriaEstado = resultadoHistorial.rows[0];
+        cambioEstadoInfo = {
+          id_estado_anterior: equipoBloqueado.id_estado,
+          id_estado_nuevo: nuevoEstadoId,
+          historial: resultadoHistorial.rows[0] || null,
+        };
       }
 
       await client.query('COMMIT');
@@ -489,13 +410,7 @@ const crearMantenimiento = async (req, res) => {
         message: 'Mantenimiento registrado exitosamente',
         data: {
           ...mantenimientoCreado,
-          cambio_estado: auditoriaEstado
-            ? {
-                id_estado_anterior: equipoBloqueado.id_estado,
-                id_estado_nuevo: nuevoEstadoId,
-                historial: auditoriaEstado,
-              }
-            : null,
+          cambio_estado: cambioEstadoInfo,
         },
       });
     } catch (transaccionError) {
@@ -505,7 +420,7 @@ const crearMantenimiento = async (req, res) => {
       client.release();
     }
   } catch (error) {
-    // Los detalles técnicos quedan solo en el servidor
+    // Los detalles técnicos quedan solo en el servidor.
     console.error('Error al registrar mantenimiento:', error);
 
     return res.status(500).json({
@@ -520,12 +435,12 @@ const crearMantenimiento = async (req, res) => {
  * GET /api/mantenimientos
  *
  * Permite filtrar por:
- * - id_equipo
- * - tipo
- * - estado
- * - fecha_desde
- * - fecha_hasta
- * - id_sede
+ * - id_equipo.
+ * - Tipo.
+ * - Estado.
+ * - fecha_desde.
+ * - fecha_hasta.
+ * - id_sede.
  *
  * Para usuarios no superadministradores, se restringen
  * los resultados a las sedes y laboratorios asignados.
@@ -663,7 +578,7 @@ const obtenerMantenimientoPorId = async (req, res) => {
 
     const mantenimiento = resultado.rows[0];
 
-    // Validación por laboratorio
+    // Validación por laboratorio.
     const esAdmin = esUsuarioAdministrador(req.usuario.rol);
 
     if (!esAdmin) {
@@ -734,7 +649,7 @@ const obtenerHistorialPorEquipo = async (req, res) => {
       queryParams = [identificador];
     }
 
-    // Consulta de información del equipo
+    // Consulta de información del equipo.
     const consultaEquipo = `
             SELECT
                 e.id_equipo,
@@ -784,7 +699,7 @@ const obtenerHistorialPorEquipo = async (req, res) => {
 
     const equipo = resultadoEquipo.rows[0];
 
-    // Control de acceso por laboratorio
+    // Control de acceso por laboratorio.
     const esAdmin = esUsuarioAdministrador(req.usuario.rol);
 
     if (!esAdmin) {
@@ -798,7 +713,7 @@ const obtenerHistorialPorEquipo = async (req, res) => {
       }
     }
 
-    // Cronología de mantenimientos del equipo
+    // Cronología de mantenimientos del equipo.
     const consultaHistorial = `
             SELECT
                 bm.id_bitacora,
@@ -858,10 +773,10 @@ const obtenerHistorialPorEquipo = async (req, res) => {
  * PATCH /api/mantenimientos/:id/estado
  *
  * Permite actualizar:
- * - estado_mantenimiento
- * - descripcion_trabajo
- * - horas_invertidas
- * - id_nuevo_estado
+ * - estado_mantenimiento.
+ * - descripcion_trabajo.
+ * - horas_invertidas.
+ * - id_nuevo_estado.
  *
  * Comprueba acceso al laboratorio antes de modificar
  * la bitácora y, si corresponde, el estado del equipo.
@@ -879,7 +794,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
     motivo_cambio_estado,
   } = req.body;
 
-  // 1. Validar identificador de bitácora
+  // 1. Validar identificador de bitácora.
   if (!/^[1-9]\d*$/.test(id)) {
     return res.status(400).json({
       success: false,
@@ -887,7 +802,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
     });
   }
 
-  // 2. Validar que exista al menos un campo para actualizar
+  // 2. Validar que exista al menos un campo para actualizar.
   if (
     estado_mantenimiento === undefined &&
     descripcion_trabajo === undefined &&
@@ -900,7 +815,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
     });
   }
 
-  // 3. Validar estado del mantenimiento
+  // 3. Validar estado del mantenimiento.
   let estadoMantenimientoNormalizado = null;
 
   if (estado_mantenimiento !== undefined) {
@@ -921,7 +836,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
     estadoMantenimientoNormalizado = estadoEncontrado;
   }
 
-  // 4. Validar horas invertidas
+  // 4. Validar horas invertidas.
   let horasValidadas = null;
 
   if (horas_invertidas !== undefined && horas_invertidas !== null && horas_invertidas !== '') {
@@ -941,7 +856,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
   const idUsuario = req.usuario.idUsuario;
 
   try {
-    // 5. Consultar mantenimiento y estado actual del equipo
+    // 5. Consultar mantenimiento y estado actual del equipo.
     const consultaMantenimiento = await pool.query(
       `
             SELECT
@@ -973,7 +888,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
 
     const mantenimientoActual = consultaMantenimiento.rows[0];
 
-    // 6. Control de acceso por laboratorio
+    // 6. Control de acceso por laboratorio.
     if (!esAdmin) {
       const tieneAcceso = await verificarAccesoEquipo(mantenimientoActual.id_equipo, req.usuario);
 
@@ -986,7 +901,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
       }
     }
 
-    // 7. Validar nuevo estado del equipo
+    // 7. Validar nuevo estado del equipo.
     let nuevoEstadoEquipoId = null;
 
     if (id_nuevo_estado !== undefined && id_nuevo_estado !== null && id_nuevo_estado !== '') {
@@ -1016,14 +931,14 @@ const actualizarEstadoMantenimiento = async (req, res) => {
       }
     }
 
-    // 8. Transacción para proteger finalizados (RN11), validar evidencias (RN14/RU09),
-    // actualizar mantenimiento y devolver el equipo a Operativo al finalizar (RF22/RN13)
+    // 8. Transacción para proteger finalizados (RN11), validar evidencias (RN14/RU09).
+    // Actualizar mantenimiento y devolver el equipo a Operativo al finalizar (RF22/RN13).
     const client = await pool.connect();
 
     try {
       await client.query('BEGIN');
 
-      // Bloquear orden y equipo para evitar ediciones concurrentes
+      // Bloquear orden y equipo para evitar ediciones concurrentes.
       const bloqueoRes = await client.query(
         `
                 SELECT
@@ -1051,7 +966,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
 
       const ordenBloqueada = bloqueoRes.rows[0];
 
-      // RN11 / RNF06: los mantenimientos finalizados son de solo consulta
+      // RN11 / RNF06: los mantenimientos finalizados son de solo consulta.
       if (normalizarTexto(ordenBloqueada.estado_mantenimiento) === 'completado') {
         await client.query('ROLLBACK');
         return res.status(409).json({
@@ -1060,7 +975,9 @@ const actualizarEstadoMantenimiento = async (req, res) => {
         });
       }
 
-      // RN14 / RU09: exigir evidencia fotográfica antes de marcar como Completado
+      let estadoForzadoPorCorrectivo = false;
+
+      // RN14 / RU09: exigir evidencia fotográfica antes de marcar como Completado.
       if (estadoMantenimientoNormalizado === 'Completado') {
         const validacionEvidencias = await validarEvidenciasParaCierre(
           client,
@@ -1093,11 +1010,14 @@ const actualizarEstadoMantenimiento = async (req, res) => {
             'Equipo con mantenimiento correctivo pendiente'
           );
           if (!estadoPendiente) throw new Error('No se pudo resolver el estado de mantenimiento.');
+          if (nuevoEstadoEquipoId !== null && nuevoEstadoEquipoId !== estadoPendiente.id_estado) {
+            estadoForzadoPorCorrectivo = true;
+          }
           nuevoEstadoEquipoId = estadoPendiente.id_estado;
         }
 
         // RF22 / RN13: al finalizar, devolver automáticamente el equipo a 'Operativo'
-        // salvo que el técnico indique explícitamente otro estado (ej. recomendación de baja)
+        // salvo que el técnico indique explícitamente otro estado (ej. recomendación de baja).
         if (!nuevoEstadoEquipoId) {
           const estadoOperativo = await resolverEstadoPorNombre(
             client,
@@ -1109,9 +1029,40 @@ const actualizarEstadoMantenimiento = async (req, res) => {
             nuevoEstadoEquipoId = estadoOperativo.id_estado;
           }
         }
+      } else if (nuevoEstadoEquipoId !== null) {
+        // Mientras exista un correctivo abierto (esta orden u otra), no se puede cambiar el equipo a otro estado.
+        const esCorrectivoAbierto =
+          normalizarTexto(ordenBloqueada.tipo_mantenimiento) === 'correctivo';
+        let tieneCorrectivoPendiente = esCorrectivoAbierto;
+
+        if (!tieneCorrectivoPendiente) {
+          const pendientes = await client.query(
+            `
+                    SELECT 1 FROM public.bitacora_mantenimiento
+                    WHERE id_equipo = $1
+                      AND LOWER(TRIM(tipo_mantenimiento)) = 'correctivo'
+                      AND LOWER(TRIM(estado_mantenimiento)) IN ('en proceso', 'pendiente repuesto')
+                    LIMIT 1`,
+            [ordenBloqueada.id_equipo]
+          );
+          tieneCorrectivoPendiente = pendientes.rowCount > 0;
+        }
+
+        if (tieneCorrectivoPendiente) {
+          const estadoPendiente = await resolverEstadoPorNombre(
+            client,
+            'En mantenimiento',
+            'Equipo con mantenimiento correctivo pendiente'
+          );
+          if (!estadoPendiente) throw new Error('No se pudo resolver el estado de mantenimiento.');
+          if (nuevoEstadoEquipoId !== estadoPendiente.id_estado) {
+            estadoForzadoPorCorrectivo = true;
+          }
+          nuevoEstadoEquipoId = estadoPendiente.id_estado;
+        }
       }
 
-      // Usuario responsable para auditoría
+      // Usuario responsable para auditoría.
       await client.query("SELECT set_config('app.usuario_id', $1, true)", [String(idUsuario)]);
 
       const nuevaDescripcion =
@@ -1149,7 +1100,7 @@ const actualizarEstadoMantenimiento = async (req, res) => {
 
       let cambioEstadoInfo = null;
 
-      // Modificar estado del equipo si corresponde
+      // Modificar estado del equipo si corresponde.
       if (nuevoEstadoEquipoId && nuevoEstadoEquipoId !== ordenBloqueada.id_estado_equipo_actual) {
         await client.query(
           `
@@ -1160,9 +1111,9 @@ const actualizarEstadoMantenimiento = async (req, res) => {
           [nuevoEstadoEquipoId, ordenBloqueada.id_equipo]
         );
 
-        // Preparar motivo del cambio de estado
+        // Preparar motivo del cambio de estado.
         const motivoTexto =
-          motivo_cambio_estado && motivo_cambio_estado.trim()
+          !estadoForzadoPorCorrectivo && motivo_cambio_estado && motivo_cambio_estado.trim()
             ? motivo_cambio_estado.trim().slice(0, 255)
             : `Cambio automático por cierre/actualización de mantenimiento #${id} (${mantenimientoActualizado.estado_mantenimiento})`.slice(
                 0,

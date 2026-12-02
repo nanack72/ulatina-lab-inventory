@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const crypto = require('node:crypto');
 const pool = require('../config/database');
 const { verificarAccesoEquipo } = require('../utils/accesoEquipos');
+const { tieneAccesoGlobal } = require('../utils/alcanceUsuario');
 const {
   DIRECTORIO_EVIDENCIAS,
   eliminarArchivo,
@@ -12,7 +13,7 @@ const { detectarMimePorFirma, comprimirImagen } = require('../utils/compresionIm
 
 const TIPOS_VALIDOS = ['Antes', 'Durante', 'Después'];
 
-// Normaliza el tipo sin importar mayúsculas ni tilde ("despues" -> "Después")
+// Normaliza el tipo sin importar mayúsculas ni tilde ("despues" -> "Después").
 const normalizar = (texto) =>
   String(texto ?? '')
     .trim()
@@ -25,13 +26,9 @@ const resolverTipo = (valor) => TIPOS_VALIDOS.find((t) => normalizar(t) === norm
 const esIdValido = (valor) =>
   /^[1-9]\d*$/.test(String(valor ?? '')) && Number.isSafeInteger(Number(valor));
 
-// Administradores y roles de gestión (Coordinador, Director) ven todo; el técnico solo sus laboratorios
-const tieneAccesoGlobal = (rol) =>
-  ['superadministrador', 'administrador', 'admin', 'coordinador', 'director'].includes(
-    (rol || '').toLowerCase().trim()
-  );
+// Únicamente el Superadministrador posee acceso global; los demás roles dependen de sus laboratorios asignados.
 
-// Busca la bitácora y su estado actual (null si no existe)
+// Busca la bitácora y su estado actual (null si no existe).
 const buscarBitacora = async (idBitacora) => {
   const resultado = await pool.query(
     `SELECT id_bitacora, id_equipo, estado_mantenimiento
@@ -45,12 +42,12 @@ const buscarBitacora = async (idBitacora) => {
 
 // 1. SUBIR EVIDENCIA
 // POST /api/evidencias   (multipart/form-data)
-// Campos: foto (archivo), id_bitacora, tipo_evidencia, descripcion
+// Campos: foto (archivo), id_bitacora, tipo_evidencia, descripcion.
 
 const subirEvidencia = async (req, res) => {
   const rutaArchivo = req.file?.path;
 
-  // Si algún flujo escribió un archivo temporal en disco, se limpia ante rechazos
+  // Si algún flujo escribió un archivo temporal en disco, se limpia ante rechazos.
   const rechazar = (codigo, mensaje) => {
     eliminarArchivo(rutaArchivo);
     return res.status(codigo).json({ success: false, message: mensaje });
@@ -101,7 +98,7 @@ const subirEvidencia = async (req, res) => {
       }
     }
 
-    // Comprimir y redimensionar la imagen antes de guardarla en PostgreSQL (RNF03)
+    // Comprimir y redimensionar la imagen antes de guardarla en PostgreSQL (RNF03).
     const optimizada = await comprimirImagen(bufferOriginal);
     const sufijo = crypto.randomBytes(6).toString('hex');
     const urlFoto = `db://evidencias/${Date.now()}-${sufijo}${optimizada.extension}`;
@@ -148,18 +145,12 @@ const subirEvidencia = async (req, res) => {
         message: error.message,
       });
     }
-    if (error.code === '42703') {
+    if (error.code === '42703' || error.code === '42501') {
+      console.error('Error de esquema o permisos al guardar evidencia:', error.code, error.message);
       return res.status(503).json({
         success: false,
         message:
-          'Falta aplicar la migración 010_evidencias_en_bd.sql para almacenar evidencias en la base de datos.',
-      });
-    }
-    if (error.code === '42501') {
-      return res.status(503).json({
-        success: false,
-        message:
-          'Faltan permisos de base de datos para guardar evidencias. Verifique la migración 010.',
+          'El almacenamiento de evidencias no está disponible temporalmente. Contacte al administrador.',
       });
     }
     console.error('Error al subir evidencia:', error.message);
@@ -270,7 +261,7 @@ const obtenerArchivoEvidencia = async (req, res) => {
       });
     }
 
-    // 1. Evidencia almacenada en PostgreSQL (migración 010)
+    // 1. Evidencia almacenada en PostgreSQL (migración 010).
     if (evidencia.datos && evidencia.datos.length > 0) {
       const contenido = Buffer.isBuffer(evidencia.datos)
         ? evidencia.datos
@@ -286,7 +277,7 @@ const obtenerArchivoEvidencia = async (req, res) => {
       return res.send(contenido);
     }
 
-    // 2. Respaldo para registros históricos previos sin datos en BD
+    // 2. Respaldo para registros históricos previos sin datos en BD.
     const nombre = String(evidencia.url_foto || '').match(
       /^\/uploads\/evidencias\/([a-zA-Z0-9_-]+\.(?:jpe?g|png|webp))$/i
     )?.[1];
@@ -313,10 +304,11 @@ const obtenerArchivoEvidencia = async (req, res) => {
       });
     }
     if (error.code === '42703') {
+      console.error('Error de esquema al consultar evidencia:', error.code, error.message);
       return res.status(503).json({
         success: false,
         message:
-          'Falta aplicar la migración 010_evidencias_en_bd.sql para consultar evidencias en la base de datos.',
+          'El almacenamiento de evidencias no está disponible temporalmente. Contacte al administrador.',
       });
     }
     console.error('Error al abrir evidencia:', error.message);

@@ -55,6 +55,24 @@
 .usu-baja {
   max-width: min(520px, calc(100vw - 32px));
 }
+.usu-baja-cuenta {
+  display: grid;
+  gap: 2px;
+  margin-block: 4px 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--peligro);
+  border-radius: var(--radio-sm);
+  background: var(--verde-suave);
+  overflow-wrap: anywhere;
+}
+.usu-baja-cuenta strong {
+  color: var(--texto);
+}
+.usu-baja-cuenta span {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
 .usu-baja p {
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -149,7 +167,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--borde, #d6e4de);
+  border: 1px solid var(--borde, var(--borde));
   border-radius: 10px;
   background: #f8faf9;
   cursor: pointer;
@@ -163,7 +181,7 @@
   width: 18px;
   height: 18px;
   margin: 2px 0 0;
-  accent-color: var(--verde, #205c49);
+  accent-color: var(--verde, var(--verde));
 }
 .usu-permiso-contenido {
   display: flex;
@@ -192,7 +210,7 @@
 }
 .usu-permiso-activo .usu-permiso-estado {
   background: #dceee3;
-  color: #205c49;
+  color: var(--verde);
 }
 
 .usu-asignaciones-grid {
@@ -229,13 +247,13 @@
   min-height: 40px;
   padding: 0 10px;
   margin-bottom: 12px;
-  border: 1px solid var(--borde, #d6e4de);
+  border: 1px solid var(--borde, var(--borde));
   border-radius: 8px;
   color: var(--texto-suave, #70857b);
   background: #fff;
 }
 .usu-buscador-laboratorios:focus-within {
-  outline: 2px solid var(--verde, #205c49);
+  outline: 2px solid var(--verde, var(--verde));
   outline-offset: 1px;
 }
 .usu-buscador-laboratorios input {
@@ -258,7 +276,7 @@
 }
 .usu-opcion input:focus-visible,
 .usu-permiso > input:focus-visible {
-  outline: 2px solid var(--verde, #205c49);
+  outline: 2px solid var(--verde, var(--verde));
   outline-offset: 3px;
 }
 
@@ -297,7 +315,7 @@
   gap: 12px;
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--borde, #d6e4de);
+  border-top: 1px solid var(--borde, var(--borde));
 }
 .usu-paginacion-laboratorios {
   display: flex;
@@ -312,17 +330,17 @@
   min-width: 30px;
   height: 30px;
   padding: 0 7px;
-  border: 1px solid var(--borde, #d6e4de);
+  border: 1px solid var(--borde, var(--borde));
   border-radius: 6px;
   background: #fff;
-  color: var(--verde, #205c49);
+  color: var(--verde, var(--verde));
   font: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 .usu-paginacion-laboratorios button.activa {
-  border-color: var(--verde, #205c49);
-  background: var(--verde, #205c49);
+  border-color: var(--verde, var(--verde));
+  background: var(--verde, var(--verde));
   color: #fff;
   font-weight: 600;
 }
@@ -334,7 +352,7 @@
   cursor: default;
 }
 .usu-paginacion-laboratorios button:focus-visible {
-  outline: 2px solid var(--verde, #205c49);
+  outline: 2px solid var(--verde, var(--verde));
   outline-offset: 2px;
 }
 .usu-paginacion-laboratorios > span {
@@ -350,7 +368,7 @@
   border: 1px solid #b6d5c7;
   border-radius: 10px;
   background: #f0f7f3;
-  color: var(--verde, #205c49);
+  color: var(--verde, var(--verde));
 }
 .usu-acceso-global > svg {
   flex-shrink: 0;
@@ -412,16 +430,16 @@
   min-width: 0;
   min-height: 40px;
   padding: 8px 10px;
-  border: 1px solid var(--borde, #d6e4de);
+  border: 1px solid var(--borde, var(--borde));
   border-radius: 8px;
   background: #fff;
-  color: var(--verde, #205c49);
+  color: var(--verde, var(--verde));
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 .usu-filtro-sede-laboratorios select:focus-visible {
-  outline: 2px solid var(--verde, #205c49);
+  outline: 2px solid var(--verde, var(--verde));
   outline-offset: 2px;
 }
 .usu-filtro-sede-laboratorios select:disabled {
@@ -445,16 +463,16 @@
   max-width: 200px;
   min-height: 40px;
   padding: 8px 12px;
-  border: 1px solid var(--borde, #d6e4de);
+  border: 1px solid var(--borde, var(--borde));
   border-radius: var(--radio-sm, 8px);
   background: #fff;
-  color: var(--verde, #205c49);
+  color: var(--verde, var(--verde));
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 .usu-filtro-listado:focus-visible {
-  outline: 2px solid var(--verde, #205c49);
+  outline: 2px solid var(--verde, var(--verde));
   outline-offset: 2px;
 }
 .usu-filtro-listado:disabled {

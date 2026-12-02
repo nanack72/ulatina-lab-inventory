@@ -19,6 +19,7 @@ import Usuarios from '../pages/Usuarios';
 import Reportes from '../pages/Reportes';
 import Mantenimiento from '../pages/Mantenimiento';
 import Incidencias from '../pages/Incidencias';
+import { puedeVerReportes } from '../utils/permisosUI';
 
 // Van al final para que las reglas de teléfono pesen más que las de cada página.
 import '../styles/tablasMovil.css';
@@ -64,7 +65,7 @@ function obtenerIdEquipo(equipo) {
 
 // COMPONENTE PRINCIPAL
 
-export default function MainLayout({ usuario, token, cerrarSesion }) {
+export default function MainLayout({ usuario, token, cerrarSesion, onTokenActualizado }) {
   const [paginaActual, cambiarPagina] = useState('inicio');
   const [contextoInicio, setContextoInicio] = useState({});
   useTablasEnTarjetas();
@@ -353,7 +354,13 @@ export default function MainLayout({ usuario, token, cerrarSesion }) {
 
     // MI PERFIL
     if (paginaActual === 'perfil') {
-      return <MiPerfil usuario={usuario} token={token} />;
+      return (
+        <MiPerfil
+          usuario={usuario}
+          token={token}
+          onTokenActualizado={onTokenActualizado}
+        />
+      );
     }
 
     // ADMINISTRACIÓN DE USUARIOS
@@ -380,6 +387,10 @@ export default function MainLayout({ usuario, token, cerrarSesion }) {
 
     // REPORTES
     if (paginaActual === 'reportes') {
+      if (!puedeVerReportes(usuario)) {
+        return <Notificacion tipo="error">No tiene permisos para acceder a Reportes.</Notificacion>;
+      }
+
       return <Reportes token={token} usuario={usuario} />;
     }
 

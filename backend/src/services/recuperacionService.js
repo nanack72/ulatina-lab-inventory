@@ -83,14 +83,14 @@ async function solicitarRecuperacion(pool, correo, opciones = {}) {
   const minutosExpiracion = obtenerMinutosExpiracion();
 
   const cliente = await pool.connect();
-  let idRecuperacion = null;
+  let idRecuperacion;
   let enTransaccion = false;
 
   try {
     await cliente.query('BEGIN');
     enTransaccion = true;
 
-    // Bloquear fila del usuario para serializar solicitudes concurrentes de recuperación
+    // Bloquear fila del usuario para serializar solicitudes concurrentes de recuperación.
     const cuentaActiva = await cliente.query(
       `
         SELECT id_usuario, activo
@@ -110,7 +110,7 @@ async function solicitarRecuperacion(pool, correo, opciones = {}) {
       };
     }
 
-    // Invalidar enlaces previos sin usar del mismo usuario
+    // Invalidar enlaces previos sin usar del mismo usuario.
     await cliente.query(
       `
         UPDATE public.recuperacion_contrasena
@@ -160,7 +160,7 @@ async function solicitarRecuperacion(pool, correo, opciones = {}) {
       '[Recuperación de contraseña] No se pudo enviar el correo:',
       errorCorreo.message
     );
-    // Invalidar el token recién creado si el correo no salió
+    // Invalidar el token recién creado si el correo no salió.
     if (idRecuperacion) {
       await pool
         .query(
@@ -269,10 +269,11 @@ async function restablecerContrasenaConToken(pool, { token, contrasenaNueva }) {
     const actualizacion = await cliente.query(
       `
         UPDATE public.usuario
-        SET contrasena_hash = $1
+        SET contrasena_hash = $1,
+            version_sesion = version_sesion + 1
         WHERE id_usuario = $2
           AND activo = true
-        RETURNING id_usuario
+        RETURNING id_usuario, version_sesion
       `,
       [hashNuevo, registro.id_usuario]
     );

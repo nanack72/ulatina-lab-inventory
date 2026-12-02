@@ -16,8 +16,11 @@ import ModalReportarIncidencia from '../components/incidencias/ModalReportarInci
 import { consultarIncidencias, actualizarEstadoIncidencia } from '../services/incidenciasService';
 import { obtenerEquipos } from '../services/equiposService';
 import { PRIORIDADES_INCIDENCIA, ESTADOS_INCIDENCIA } from '../utils/incidencias';
+import { puedeReportarIncidencias, puedeGestionarIncidencias } from '../utils/permisosUI';
 
-export default function Incidencias({ token }) {
+export default function Incidencias({ token, usuario }) {
+  const puedeReportar = puedeReportarIncidencias(usuario);
+  const puedeGestionar = puedeGestionarIncidencias(usuario);
   const [busqueda, setBusqueda] = useState(''),
     [prioridad, setPrioridad] = useState(''),
     [estado, setEstado] = useState('');
@@ -78,17 +81,19 @@ export default function Incidencias({ token }) {
         cargando={cargando}
         alActualizar={recargar}
       >
-        <button
-          type="button"
-          className="btn btn-lg btn-primario"
-          onClick={() => {
-            setMensaje('');
-            setAbierto(true);
-          }}
-        >
-          <Plus size={17} aria-hidden="true" />
-          Reportar incidencia
-        </button>
+        {puedeReportar && (
+          <button
+            type="button"
+            className="btn btn-lg btn-primario"
+            onClick={() => {
+              setMensaje('');
+              setAbierto(true);
+            }}
+          >
+            <Plus size={17} aria-hidden="true" />
+            Reportar incidencia
+          </button>
+        )}
       </EncabezadoModulo>
       <Aviso error>{errorAccion || error}</Aviso>
       <Aviso>{mensaje}</Aviso>
@@ -152,6 +157,7 @@ export default function Incidencias({ token }) {
           cargando={cargando}
           alCambiarEstado={cambiarEstado}
           actualizandoId={actualizando}
+          puedeCambiarEstado={puedeGestionar}
         />
         <PaginacionModulo
           pagina={actual}
@@ -167,7 +173,7 @@ export default function Incidencias({ token }) {
           cargando={cargando}
         />
       </section>
-      {abierto && (
+      {abierto && puedeReportar && (
         <ModalReportarIncidencia
           abierto
           alCerrar={() => setAbierto(false)}

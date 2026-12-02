@@ -14,7 +14,7 @@ const {
 
 const { verificarToken } = require('../middlewares/authMiddleware');
 
-// Máximo de intentos de login por IP (solo cuentan los fallidos)
+// Máximo de intentos de login por IP (solo cuentan los fallidos).
 const limiteLogin = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: Number(process.env.RATE_LIMIT_LOGIN) || 10,
@@ -28,7 +28,7 @@ const limiteLogin = rateLimit({
   },
 });
 
-// Límite dedicado para solicitudes y restablecimientos de contraseña por IP
+// Límite dedicado para solicitudes y restablecimientos de contraseña por IP.
 const limiteRecuperacion = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: Number(process.env.RATE_LIMIT_RECUPERACION) || 10,
@@ -41,21 +41,21 @@ const limiteRecuperacion = rateLimit({
   },
 });
 
-// Ruta pública para iniciar sesión
+// Ruta pública para iniciar sesión.
 router.post('/login', limiteLogin, login);
 
-// Rutas públicas para recuperación de contraseña por correo
+// Rutas públicas para recuperación de contraseña por correo.
 router.post('/olvide-contrasena', limiteRecuperacion, olvideContrasena);
 router.get('/restablecer-contrasena/validar', limiteRecuperacion, validarTokenRecuperacion);
 router.post('/restablecer-contrasena', limiteRecuperacion, restablecerContrasena);
 
-// Ruta protegida para consultar el perfil
+// Ruta protegida para consultar el perfil.
 router.get('/perfil', verificarToken, obtenerPerfil);
 
-// Ruta protegida para cerrar sesión y revocar el JWT
+// Ruta protegida para cerrar sesión y revocar el JWT.
 router.post('/logout', verificarToken, logout);
 
-// Cambiar la contraseña del usuario autenticado
+// Cambiar la contraseña del usuario autenticado.
 router.patch('/mi-contrasena', verificarToken, cambiarContrasena);
 
 module.exports = router;

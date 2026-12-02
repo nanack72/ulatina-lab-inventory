@@ -1,3 +1,4 @@
+import DialogoDescartar from '../components/comunes/DialogoDescartar';
 import AdjuntarFotos from '../components/inventario/AdjuntarFotos';
 import { agregarFoto } from '../services/fotosEquipoService';
 import { MAX_FOTOS_EQUIPO } from '../utils/limitesFotos';
@@ -70,10 +71,8 @@ export default function RegistrarEquipo({ token, onCancelar, onRegistrado }) {
       onRegistrado?.();
       return;
     }
-    if (
-      hayCambiosSinGuardar() &&
-      !window.confirm('Tiene datos sin guardar. ¿Desea salir y descartarlos?')
-    ) {
+    if (hayCambiosSinGuardar()) {
+      setConfirmandoSalida(true);
       return;
     }
     onCancelar?.();
@@ -86,6 +85,7 @@ export default function RegistrarEquipo({ token, onCancelar, onRegistrado }) {
 
   const [cargandoCatalogos, setCargandoCatalogos] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  const [confirmandoSalida, setConfirmandoSalida] = useState(false);
 
   const [error, setError] = useState('');
 
@@ -118,9 +118,7 @@ export default function RegistrarEquipo({ token, onCancelar, onRegistrado }) {
         );
         if (operativo) {
           setFormulario((anterior) =>
-            anterior.id_estado
-              ? anterior
-              : { ...anterior, id_estado: String(operativo.id_estado) }
+            anterior.id_estado ? anterior : { ...anterior, id_estado: String(operativo.id_estado) }
           );
         }
 
@@ -317,8 +315,11 @@ export default function RegistrarEquipo({ token, onCancelar, onRegistrado }) {
           <h1>Registrar equipo</h1>
           <p>Complete la información del nuevo equipo tecnológico.</p>
           <p className="registro-nota">
-            Los campos con <span className="registro-requerido" aria-hidden="true">*</span> son
-            obligatorios.
+            Los campos con{' '}
+            <span className="registro-requerido" aria-hidden="true">
+              *
+            </span>{' '}
+            son obligatorios.
           </p>
         </div>
       </div>
@@ -402,7 +403,6 @@ export default function RegistrarEquipo({ token, onCancelar, onRegistrado }) {
                       placeholder="Número de serie"
                     />
                   </Campo>
-
                 </div>
               </Seccion>
 
@@ -490,7 +490,6 @@ export default function RegistrarEquipo({ token, onCancelar, onRegistrado }) {
                       ))}
                     </select>
                   </Campo>
-
                 </div>
               </Seccion>
 
@@ -553,7 +552,6 @@ export default function RegistrarEquipo({ token, onCancelar, onRegistrado }) {
                       rows={3}
                     />
                   </Campo>
-
                 </div>
               </Seccion>
             </div>
@@ -608,6 +606,17 @@ export default function RegistrarEquipo({ token, onCancelar, onRegistrado }) {
           </div>
         </form>
       )}
+
+      <DialogoDescartar
+        abierto={confirmandoSalida}
+        titulo="Salir sin guardar"
+        texto="Tiene datos sin guardar. Si sale ahora, se descartarán."
+        onSeguir={() => setConfirmandoSalida(false)}
+        onDescartar={() => {
+          setConfirmandoSalida(false);
+          onCancelar?.();
+        }}
+      />
     </div>
   );
 }

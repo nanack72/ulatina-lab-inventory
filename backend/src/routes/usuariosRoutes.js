@@ -36,10 +36,10 @@ function responderError(res, error) {
   }
 
   if (error.code === '42501') {
+    console.error('Error de permisos en administración de usuarios:', error.code, error.message);
     return res.status(503).json({
       success: false,
-      message:
-        'Faltan permisos de base de datos para completar la operación. Verifique las migraciones 003 y 009.',
+      message: 'No fue posible completar la operación por configuración del servidor.',
     });
   }
 

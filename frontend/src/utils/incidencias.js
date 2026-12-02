@@ -1,4 +1,4 @@
-// Constantes semánticas y utilidades para el módulo de incidencias técnicas
+// Constantes semánticas y utilidades para el módulo de incidencias técnicas.
 
 export const PRIORIDADES_INCIDENCIA = ['Crítica', 'Alta', 'Media', 'Baja'];
 

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 
 import logoBlanco from '../assets/images/logo-ulatina-blanco.png';
+import { esSuperadministrador as verificarSuperadmin, puedeVerReportes } from '../utils/permisosUI';
 import '../styles/sidebar.css';
 
 const opcionesPrincipales = [
@@ -27,7 +28,7 @@ const opcionesAdministracion = [
   { id: 'configuracion', nombre: 'Configuración', Icono: Settings },
 ];
 
-// "Carlos Rodríguez" -> "CR"
+// "Carlos Rodríguez" -> "CR".
 function obtenerIniciales(nombre) {
   const letras = String(nombre ?? '')
     .trim()
@@ -40,7 +41,11 @@ function obtenerIniciales(nombre) {
 }
 
 export default function Sidebar({ paginaActual, cambiarPagina, usuario, cerrarSesion }) {
-  const esSuperadministrador = usuario?.rol?.trim().toLowerCase() === 'superadministrador';
+  const esSuperadministrador = verificarSuperadmin(usuario);
+  const mostrarReportes = puedeVerReportes(usuario);
+  const opcionesVisibles = opcionesPrincipales.filter(
+    (opcion) => opcion.id !== 'reportes' || mostrarReportes
+  );
 
   const nombreUsuario = usuario?.nombre?.trim() || 'Mi perfil';
   const perfilActivo = paginaActual === 'perfil';
@@ -71,7 +76,7 @@ export default function Sidebar({ paginaActual, cambiarPagina, usuario, cerrarSe
         <div className="sidebar-grupo">
           <span className="sidebar-section-title">PRINCIPAL</span>
 
-          <div className="sidebar-menu">{opcionesPrincipales.map(renderizarOpcion)}</div>
+          <div className="sidebar-menu">{opcionesVisibles.map(renderizarOpcion)}</div>
         </div>
       </nav>
 

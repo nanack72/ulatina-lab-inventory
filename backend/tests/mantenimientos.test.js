@@ -14,7 +14,7 @@ if (integrar && (!BASE_URL || !process.env.TEST_ADMIN_EMAIL || !process.env.TEST
   );
 }
 
-// PNG mínimo válido (1x1 píxel transparente) para probar subida real con Multer
+// PNG mínimo válido (1x1 píxel transparente) para probar subida real con Multer.
 const PNG_MINIMO = Buffer.from(
   '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
   'hex'
@@ -140,7 +140,7 @@ test('Reglas de negocio de mantenimientos: RF21/RN12, RN16, RN14/RU09, RF22/RN13
     return res;
   };
 
-  // 1. RN14: no permite registrar directamente como Completado
+  // 1. RN14: no permite registrar directamente como Completado.
   const directo = await invocar(moduloCtrl.exports.crearMantenimiento, {
     body: {
       id_equipo: 10,
@@ -152,7 +152,7 @@ test('Reglas de negocio de mantenimientos: RF21/RN12, RN16, RN14/RU09, RF22/RN13
   });
   assert.strictEqual(directo.codigo, 400);
 
-  // 2. RF21 / RN12: abrir un Correctivo cambia el equipo a 'En mantenimiento'
+  // 2. RF21 / RN12: abrir un Correctivo cambia el equipo a 'En mantenimiento'.
   const creado = await invocar(moduloCtrl.exports.crearMantenimiento, {
     body: {
       id_equipo: 10,
@@ -170,7 +170,7 @@ test('Reglas de negocio de mantenimientos: RF21/RN12, RN16, RN14/RU09, RF22/RN13
   );
   assert.strictEqual(estadoEquipoAbierto.rows[0].nombre, 'En mantenimiento');
 
-  // 3. RN16: bloquea un segundo Correctivo activo en el mismo equipo
+  // 3. RN16: bloquea un segundo Correctivo activo en el mismo equipo.
   const duplicado = await invocar(moduloCtrl.exports.crearMantenimiento, {
     body: {
       id_equipo: 10,
@@ -181,7 +181,7 @@ test('Reglas de negocio de mantenimientos: RF21/RN12, RN16, RN14/RU09, RF22/RN13
   });
   assert.strictEqual(duplicado.codigo, 409);
 
-  // 4. RN14 / RU09: bloquea cierre de Correctivo sin fotos Antes y Después
+  // 4. RN14 / RU09: bloquea cierre de Correctivo sin fotos Antes y Después.
   const cierreSinFotos = await invocar(moduloCtrl.exports.actualizarEstadoMantenimiento, {
     params: { id: String(idBitacora) },
     body: { estado_mantenimiento: 'Completado' },
@@ -198,7 +198,7 @@ test('Reglas de negocio de mantenimientos: RF21/RN12, RN16, RN14/RU09, RF22/RN13
   });
   assert.strictEqual(cierreSoloAntes.codigo, 400);
 
-  // 5. RF22 / RN13: al adjuntar foto Después y cerrar, el equipo regresa a 'Operativo'
+  // 5. RF22 / RN13: al adjuntar foto Después y cerrar, el equipo regresa a 'Operativo'.
   await db.query(
     `INSERT INTO evidencia_fotografica (id_bitacora, tipo_evidencia, url_foto) VALUES ($1, 'Después', '/uploads/evidencias/d.png')`,
     [idBitacora]
@@ -215,14 +215,14 @@ test('Reglas de negocio de mantenimientos: RF21/RN12, RN16, RN14/RU09, RF22/RN13
   );
   assert.strictEqual(estadoEquipoCerrado.rows[0].nombre, 'Operativo');
 
-  // 6. RN11: una orden finalizada es de solo consulta
+  // 6. RN11: una orden finalizada es de solo consulta.
   const reabrir = await invocar(moduloCtrl.exports.actualizarEstadoMantenimiento, {
     params: { id: String(idBitacora) },
     body: { estado_mantenimiento: 'En Proceso' },
   });
   assert.strictEqual(reabrir.codigo, 409);
 
-  // 7. Listado paginado incluye total_evidencias
+  // 7. Listado paginado incluye total_evidencias.
   const listado = await invocar(moduloCtrl.exports.obtenerMantenimientos, {
     query: { pagina: '1', limite: '10' },
   });
@@ -280,9 +280,70 @@ test('Reglas de negocio de mantenimientos: RF21/RN12, RN16, RN14/RU09, RF22/RN13
     [otroCorrectivo.body.data.id_bitacora]
   );
   assert.strictEqual(reparacion.rows[0].estado_mantenimiento, 'En Proceso');
+
+  // Actualizar un correctivo aún abierto con id_nuevo_estado=Operativo tampoco libera el equipo.
+  const cambioPendienteConOperativo = await invocar(
+    moduloCtrl.exports.actualizarEstadoMantenimiento,
+    {
+      params: { id: String(otroCorrectivo.body.data.id_bitacora) },
+      body: { estado_mantenimiento: 'Pendiente Repuesto', id_nuevo_estado: 1 },
+    }
+  );
+  assert.strictEqual(cambioPendienteConOperativo.codigo, 200);
+  const estadoAunEnMant = await db.query(
+    'SELECT es.nombre FROM equipo e JOIN estado es ON es.id_estado=e.id_estado WHERE e.id_equipo=10'
+  );
+  assert.strictEqual(estadoAunEnMant.rows[0].nombre, 'En mantenimiento');
+
+  // Crear un preventivo con id_nuevo_estado=Operativo mientras hay correctivo activo tampoco libera el equipo.
+  const prevConOperativo = await invocar(moduloCtrl.exports.crearMantenimiento, {
+    body: {
+      id_equipo: 10,
+      tipo_mantenimiento: 'Preventivo',
+      descripcion_trabajo: 'Intento de liberar equipo con preventivo',
+      horas_invertidas: 0.5,
+      id_nuevo_estado: 1,
+    },
+  });
+  assert.strictEqual(prevConOperativo.codigo, 201);
+  const estadoTrasPrev = await db.query(
+    'SELECT es.nombre FROM equipo e JOIN estado es ON es.id_estado=e.id_estado WHERE e.id_equipo=10'
+  );
+  assert.strictEqual(estadoTrasPrev.rows[0].nombre, 'En mantenimiento');
+
+  // Cerrar el correctivo abierto para dejar el equipo Operativo y probar intento de bypass al crear correctivo.
+  await db.query(
+    `INSERT INTO evidencia_fotografica (id_bitacora, tipo_evidencia, url_foto) VALUES
+      ($1, 'Antes', '/a2.png'), ($1, 'Después', '/d2.png')`,
+    [otroCorrectivo.body.data.id_bitacora]
+  );
+  const cierreOtro = await invocar(moduloCtrl.exports.actualizarEstadoMantenimiento, {
+    params: { id: String(otroCorrectivo.body.data.id_bitacora) },
+    body: { estado_mantenimiento: 'Completado' },
+  });
+  assert.strictEqual(cierreOtro.codigo, 200);
+
+  // RF21 / RN12: aunque la solicitud envíe id_nuevo_estado=1 (Operativo), un Correctivo fuerza 'En mantenimiento'.
+  const correctivoBypass = await invocar(moduloCtrl.exports.crearMantenimiento, {
+    body: {
+      id_equipo: 10,
+      tipo_mantenimiento: 'Correctivo',
+      motivo_falla: 'Intento de omitir estado automático',
+      descripcion_trabajo: 'Verificar que no quede Operativo',
+      horas_invertidas: 1,
+      id_nuevo_estado: 1,
+      motivo_cambio_estado: 'Intento de mantener Operativo',
+    },
+  });
+  assert.strictEqual(correctivoBypass.codigo, 201);
+  const estadoTrasBypass = await db.query(
+    'SELECT es.nombre FROM equipo e JOIN estado es ON es.id_estado=e.id_estado WHERE e.id_equipo=10'
+  );
+  assert.strictEqual(estadoTrasBypass.rows[0].nombre, 'En mantenimiento');
+  assert.strictEqual(correctivoBypass.body.data.cambio_estado.id_estado_nuevo, 2);
 });
 
-test('Punto #13: bloqueo sobre equipos eliminados (eliminado_en), conservación histórica y visibilidad global de Coordinador/Director (PGlite)', async (t) => {
+test('Punto #13: bloqueo sobre equipos eliminados (eliminado_en), conservación histórica y alcance por laboratorio (PGlite)', async (t) => {
   const db = new PGlite();
   t.after(() => db.close());
 
@@ -397,7 +458,7 @@ test('Punto #13: bloqueo sobre equipos eliminados (eliminado_en), conservación 
     return res;
   };
 
-  // 1. Bloquear nuevo mantenimiento sobre equipo eliminado lógicamente (409)
+  // 1. Bloquear nuevo mantenimiento sobre equipo eliminado lógicamente (409).
   const mantEliminado = await invocar(mantCtrl.crearMantenimiento, {
     body: {
       id_equipo: 10,
@@ -408,7 +469,7 @@ test('Punto #13: bloqueo sobre equipos eliminados (eliminado_en), conservación 
   });
   assert.strictEqual(mantEliminado.codigo, 409);
 
-  // 2. Bloquear nueva incidencia sobre equipo eliminado lógicamente (404 desde inventario activo)
+  // 2. Bloquear nueva incidencia sobre equipo eliminado lógicamente (404 desde inventario activo).
   const incEliminada = await invocar(incCtrl.crearIncidencia, {
     body: {
       id_equipo: 10,
@@ -419,7 +480,7 @@ test('Punto #13: bloqueo sobre equipos eliminados (eliminado_en), conservación 
   });
   assert.strictEqual(incEliminada.codigo, 404);
 
-  // 3. Conservar antecedentes históricos del equipo eliminado en consultas GET
+  // 3. Conservar antecedentes históricos del equipo eliminado en consultas GET.
   const histMant = await invocar(mantCtrl.obtenerHistorialPorEquipo, {
     params: { idEquipo: '10' }
   });
@@ -431,12 +492,18 @@ test('Punto #13: bloqueo sobre equipos eliminados (eliminado_en), conservación 
   assert.strictEqual(histInc.body.total, 1);
   assert.strictEqual(histInc.body.data[0].id_equipo, 10);
 
-  // 4. Visibilidad global en listarMantenimientos para Coordinador y Director vs Técnico restringido
+  // 4. Solo Superadministrador tiene vista global; Coordinador, Director y Técnico ven únicamente sus laboratorios asignados.
+  const vistaSuper = await listarMantenimientos(
+    poolFalso,
+    {},
+    { idUsuario: 1, rol: 'Superadministrador' }
+  );
   const vistaCoord = await listarMantenimientos(poolFalso, {}, { idUsuario: 3, rol: 'Coordinador' });
   const vistaDir = await listarMantenimientos(poolFalso, {}, { idUsuario: 4, rol: 'Director' });
   const vistaTec = await listarMantenimientos(poolFalso, {}, { idUsuario: 2, rol: 'Tecnico' });
-  assert.strictEqual(vistaCoord.total, 2);
-  assert.strictEqual(vistaDir.total, 2);
+  assert.strictEqual(vistaSuper.total, 2);
+  assert.strictEqual(vistaCoord.total, 0);
+  assert.strictEqual(vistaDir.total, 0);
   assert.strictEqual(vistaTec.total, 1);
   assert.strictEqual(vistaTec.data[0].id_equipo, 10);
 });
@@ -489,7 +556,7 @@ test(
     await t.test(
       'Ciclo completo de reglas: RF21/RN12, RN16, RN14/RU09, RF22/RN13 y RN11',
       async () => {
-        // Buscar un equipo Operativo que no tenga correctivos activos
+        // Buscar un equipo Operativo que no tenga correctivos activos.
         const equipoRes = await pool.query(`
       SELECT e.id_equipo, e.id_estado
       FROM public.equipo e
@@ -517,7 +584,7 @@ test(
         const archivosSubidos = [];
 
         try {
-          // 1. RN14: no permite crear una orden directamente como Completado sin evidencias
+          // 1. RN14: no permite crear una orden directamente como Completado sin evidencias.
           const respDirectoCompletado = await fetch(`${BASE_URL}/mantenimientos`, {
             method: 'POST',
             headers: {
@@ -534,7 +601,7 @@ test(
           });
           assert.strictEqual(respDirectoCompletado.status, 400);
 
-          // 2. RF21 / RN12: abrir un Correctivo sin id_nuevo_estado cambia el equipo a 'En mantenimiento'
+          // 2. RF21 / RN12: abrir un Correctivo sin id_nuevo_estado cambia el equipo a 'En mantenimiento'.
           const respCrear = await fetch(`${BASE_URL}/mantenimientos`, {
             method: 'POST',
             headers: {
@@ -564,7 +631,7 @@ test(
           );
           assert.strictEqual(estadoTrasAbrir.rows[0].nombre.toLowerCase(), 'en mantenimiento');
 
-          // 3. RN16: no permite un segundo Correctivo simultáneo sobre el mismo equipo
+          // 3. RN16: no permite un segundo Correctivo simultáneo sobre el mismo equipo.
           const respDuplicado = await fetch(`${BASE_URL}/mantenimientos`, {
             method: 'POST',
             headers: {
@@ -580,7 +647,7 @@ test(
           });
           assert.strictEqual(respDuplicado.status, 409);
 
-          // 4. RN14 / RU09: no permite finalizar el Correctivo sin fotos
+          // 4. RN14 / RU09: no permite finalizar el Correctivo sin fotos.
           const respSinFotos = await fetch(
             `${BASE_URL}/mantenimientos/${idBitacoraCreada}/estado`,
             {
@@ -594,7 +661,7 @@ test(
           );
           assert.strictEqual(respSinFotos.status, 400);
 
-          // 5. RU09: subir solo foto 'Antes' todavía bloquea cierre hasta tener 'Después'
+          // 5. RU09: subir solo foto 'Antes' todavía bloquea cierre hasta tener 'Después'.
           const respFotoAntes = await subirFotoPrueba(BASE_URL, token, idBitacoraCreada, 'Antes');
           assert.strictEqual(respFotoAntes.status, 201);
           const jsonFotoAntes = await respFotoAntes.json();
@@ -613,7 +680,7 @@ test(
           );
           assert.strictEqual(respSoloAntes.status, 400);
 
-          // 6. Subir foto 'Después' y finalizar -> RF22 / RN13 devuelve el equipo a 'Operativo'
+          // 6. Subir foto 'Después' y finalizar -> RF22 / RN13 devuelve el equipo a 'Operativo'.
           const respFotoDespues = await subirFotoPrueba(
             BASE_URL,
             token,
@@ -646,7 +713,7 @@ test(
           );
           assert.strictEqual(estadoTrasCerrar.rows[0].nombre.toLowerCase(), 'operativo');
 
-          // 7. RN11: una orden finalizada no puede modificarse ni recibir nuevas evidencias
+          // 7. RN11: una orden finalizada no puede modificarse ni recibir nuevas evidencias.
           const respReabrir = await fetch(`${BASE_URL}/mantenimientos/${idBitacoraCreada}/estado`, {
             method: 'PATCH',
             headers: {
@@ -665,7 +732,7 @@ test(
           );
           assert.strictEqual(respFotoPostCierre.status, 409);
         } finally {
-          // Limpieza de datos temporales de la prueba
+          // Limpieza de datos temporales de la prueba.
           for (const urlFoto of archivosSubidos) {
             const nombreArchivo = path.basename(urlFoto);
             const rutaFisica = path.join(__dirname, '../uploads/evidencias', nombreArchivo);

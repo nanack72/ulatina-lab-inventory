@@ -1,7 +1,7 @@
-/* 
-   LOGIN U LATINA — presentación institucional / autenticación
-   Estilos locales a .login-page. No modifican el resto del sistema.
-    */
+/*
+ * LOGIN U LATINA — presentación institucional / autenticación
+ * Estilos locales a .login-page. No modifican el resto del sistema.
+ */
 
 .login-page {
   --login-green-deep: #064c3c;
@@ -14,8 +14,10 @@
   width: 100%;
   overflow: hidden;
   font-family: 'Inter', Arial, sans-serif;
-  /* Una sola capa de color para ambas columnas: el verde se difumina
-     gradualmente hacia el blanco, sin un corte vertical visible. */
+  /*
+   * Una sola capa de color para ambas columnas: el verde se difumina
+   * gradualmente hacia el blanco, sin un corte vertical visible.
+   */
   background:
     radial-gradient(
       ellipse 48% 62% at 53% 81%,
@@ -37,7 +39,7 @@
     );
 }
 
-/* ---- Columna institucional ---- */
+/* COLUMNA INSTITUCIONAL */
 .login-institutional {
   position: relative;
   isolation: isolate;
@@ -188,7 +190,7 @@
   stroke-width: 1.65;
 }
 
-/* ---- Columna y tarjeta del formulario ---- */
+/* COLUMNA Y TARJETA DEL FORMULARIO */
 .login-form-section {
   position: relative;
   display: flex;
@@ -450,7 +452,7 @@
   line-height: 1.5;
 }
 
-/* ---- Modal de recuperación existente: se conserva su comportamiento ---- */
+/* MODAL DE RECUPERACIÓN EXISTENTE: SE CONSERVA SU COMPORTAMIENTO */
 .login-modal-overlay {
   position: fixed;
   inset: 0;
@@ -609,7 +611,7 @@
   }
 }
 
-/* ---- Adaptación a laptop, tableta y móvil ---- */
+/* ADAPTACIÓN A LAPTOP, TABLETA Y MÓVIL */
 @media (max-width: 1200px) {
   .login-page {
     grid-template-columns: minmax(0, 49%) minmax(0, 51%);

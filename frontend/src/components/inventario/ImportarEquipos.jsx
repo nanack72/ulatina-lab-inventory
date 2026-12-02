@@ -4,15 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   Upload,
-  FileSpreadsheet,
-  AlertCircle,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
   Check,
-  Images,
-  RefreshCw,
   TriangleAlert,
   X,
 } from 'lucide-react';
@@ -22,8 +17,9 @@ import {
   confirmarImportacionEquipos,
 } from '../../services/importacionEquiposService';
 
-import AdjuntarFotos from './AdjuntarFotos';
-import { MAX_FOTOS_EQUIPO } from '../../utils/limitesFotos';
+import PasoArchivo from './importar/PasoArchivo';
+import FilaImportacion from './importar/FilaImportacion';
+import PasoResultado from './importar/PasoResultado';
 import { agregarFoto } from '../../services/fotosEquipoService';
 import '../../styles/fotosEquipos.css';
 import { generarPaginas } from '../../utils/inventario';
@@ -38,21 +34,11 @@ const PASOS = [
   { id: 'resultado', texto: 'Resultado' },
 ];
 
-const CAMPOS_TEXTO = [
-  { campo: 'nombre', etiqueta: 'Nombre del equipo', max: 150 },
-  { campo: 'placa_institucional', etiqueta: 'Placa institucional', max: 100 },
-  { campo: 'numero_serie', etiqueta: 'Número de serie', max: 100 },
-  { campo: 'marca', etiqueta: 'Marca', max: 100 },
-  { campo: 'modelo', etiqueta: 'Modelo', max: 100 },
-  { campo: 'ubicacion_detalle', etiqueta: 'Ubicación detallada', max: 255 },
-];
-
 export default function ImportarEquipos({ abierto, token, onCerrar, onImportados }) {
   const dialogoRef = useRef(null);
   const operandoRef = useRef(false);
   const cuerpoRef = useRef(null);
 
-  const [arrastrando, setArrastrando] = useState(false);
   const [avisosFotos, setAvisosFotos] = useState([]);
   const [fotosPendientes, setFotosPendientes] = useState([]);
   const [archivo, setArchivo] = useState(null);
@@ -167,7 +153,7 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
     );
   }
 
-  // Sedes distintas de los laboratorios autorizados
+  // Sedes distintas de los laboratorios autorizados.
   const sedes = [
     ...new Map(
       catalogos.laboratorios.map((lab) => [
@@ -486,67 +472,15 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
         )}
 
         {paso === 'archivo' && (
-          <>
-            <div
-              className={`imp-carga ${arrastrando ? 'imp-carga-activa' : ''}`}
-              onDragOver={(e) => {
-                e.preventDefault();
-                if (!ocupado) setArrastrando(true);
-              }}
-              onDragLeave={() => setArrastrando(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setArrastrando(false);
-                if (ocupado) return;
-                if (e.dataTransfer.files.length !== 1) {
-                  setError('Arrastre un único archivo Excel.');
-                  return;
-                }
-                setArchivo(e.dataTransfer.files[0]);
-                setError('');
-              }}
-            >
-              <FileSpreadsheet size={38} aria-hidden="true" />
-
-              <label htmlFor="imp-archivo">Arrastre su Excel aquí o selecciónelo</label>
-
-              <input
-                id="imp-archivo"
-                name="archivo"
-                type="file"
-                accept=".xlsx"
-                disabled={ocupado}
-                onChange={(evento) => {
-                  setArchivo(evento.target.files?.[0] ?? null);
-                  setError('');
-                }}
-              />
-
-              <p role="status" className={archivo ? 'imp-archivo-elegido' : ''}>
-                {archivo ? (
-                  <>
-                    <Check size={14} aria-hidden="true" />
-                    {archivo.name}
-                  </>
-                ) : (
-                  'Ningún archivo seleccionado'
-                )}
-              </p>
-              <p>Formato .xlsx · Máximo 5 MB y 200 equipos.</p>
-            </div>
-
-            <ul className="imp-instrucciones">
-              <li>
-                Se lee la hoja <strong>Inventario</strong>; las filas que solo tienen numeración se
-                ignoran.
-              </li>
-              <li>Categoría, estado y laboratorio se pueden ajustar en la revisión.</li>
-              <li>
-                Las fotos pegadas en la hoja se asocian a la fila donde empieza su esquina superior
-                izquierda. Revíselas antes de guardar. Los tickets no se importan.
-              </li>
-            </ul>
-          </>
+          <PasoArchivo
+            archivo={archivo}
+            ocupado={ocupado}
+            onArchivo={(elegido) => {
+              setArchivo(elegido);
+              setError('');
+            }}
+            onError={setError}
+          />
         )}
 
         {paso === 'revision' && (
@@ -593,331 +527,34 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
             <fieldset className="imp-lista" disabled={ocupado}>
               <legend>Equipos del archivo</legend>
               {visibles.map((fila) => (
-                <article className="imp-equipo" key={fila.fila}>
-                  <div className="imp-equipo-encabezado">
-                    <label className="imp-equipo-seleccion">
-                      <input
-                        type="checkbox"
-                        checked={seleccionadas.includes(fila.fila)}
-                        onChange={(evento) => seleccionarFila(fila.fila, evento.target.checked)}
-                      />
-
-                      <span>
-                        <strong>{fila.nombre || 'Equipo sin nombre'}</strong>
-                        <small>
-                          Fila {fila.fila} · {fila.placa_institucional || 'Sin placa'}
-                        </small>
-                      </span>
-                    </label>
-
-                    <span
-                      className={
-                        fila.modificado
-                          ? 'imp-etiqueta'
-                          : fila.errores?.length
-                            ? 'imp-etiqueta imp-etiqueta-error'
-                            : 'imp-etiqueta imp-etiqueta-valido'
-                      }
-                    >
-                      {fila.modificado
-                        ? 'Pendiente de revalidar'
-                        : fila.errores?.length
-                          ? 'Requiere revisión'
-                          : 'Validación inicial correcta'}
-                    </span>
-                  </div>
-
-                  {!fila.modificado && fila.errores?.length > 0 && (
-                    <ul className="imp-errores-fila">
-                      {fila.errores.map((mensaje, indice) => (
-                        <li key={indice}>{mensaje}</li>
-                      ))}
-                    </ul>
-                  )}
-
-                  <p className="imp-datos-resumen">
-                    {nombreCatalogo(catalogos.categorias, 'id_categoria', fila.id_categoria) ||
-                      'Sin categoría'}
-                    {' · '}
-                    {nombreCatalogo(catalogos.estados, 'id_estado', fila.id_estado) || 'Sin estado'}
-                    {' · '}
-                    {nombreCatalogo(
-                      catalogos.laboratorios,
-                      'id_laboratorio',
-                      fila.id_laboratorio
-                    ) || 'Sin laboratorio'}
-                  </p>
-
-                  <details className="imp-fotos-revision">
-                    <summary>
-                      <span>
-                        <Images size={15} aria-hidden="true" /> Fotos (
-                        {(fila.imagenes?.length || 0) + (fila.adjuntos?.length || 0)}) · ver,
-                        agregar o quitar
-                      </span>
-                      <ChevronDown size={16} aria-hidden="true" />
-                    </summary>
-                    <div className="fotos-galeria">
-                      {(fila.imagenes || []).map((imagen, i) => (
-                        <figure key={i}>
-                          <img
-                            src={`data:${imagen.mime};base64,${imagen.base64}`}
-                            alt={`Foto extraída del Excel para ${fila.nombre || 'este equipo'}`}
-                          />
-                          <figcaption>{imagen.nombre}</figcaption>
-                          <button
-                            type="button"
-                            className="btn btn-secundario btn-sm"
-                            onClick={() =>
-                              setFilas((anteriores) =>
-                                anteriores.map((f) =>
-                                  f.fila === fila.fila
-                                    ? { ...f, imagenes: f.imagenes.filter((_, n) => n !== i) }
-                                    : f
-                                )
-                              )
-                            }
-                          >
-                            Quitar foto del Excel
-                          </button>
-                        </figure>
-                      ))}
-                    </div>
-                    <AdjuntarFotos
-                      archivos={fila.adjuntos || []}
-                      disabled={ocupado}
-                      onChange={(archivos) => {
-                        if (archivos.length + (fila.imagenes?.length || 0) > MAX_FOTOS_EQUIPO) {
-                          setError(
-                            `Máximo ${MAX_FOTOS_EQUIPO} fotos por equipo, contando las del Excel.`
-                          );
-                          return;
-                        }
-                        setFilas((anteriores) =>
-                          anteriores.map((f) =>
-                            f.fila === fila.fila ? { ...f, adjuntos: archivos } : f
-                          )
-                        );
-                      }}
-                    />
-                  </details>
-                  <details className="imp-detalles">
-                    <summary>
-                      <span>Ver y editar datos</span>
-                      <ChevronDown size={16} aria-hidden="true" />
-                    </summary>
-
-                    {Object.values(fila.originales || {}).some(Boolean) && (
-                      <div className="imp-originales">
-                        <strong>Datos originales del archivo</strong>
-
-                        {Object.entries(fila.originales)
-                          .filter(([, valor]) => Boolean(valor))
-                          .map(([campo, valor]) => (
-                            <p key={campo}>
-                              <span>
-                                {campo === 'anio_modelo'
-                                  ? 'Año y modelo'
-                                  : campo === 'categoria'
-                                    ? 'Categoría'
-                                    : campo === 'laboratorio'
-                                      ? 'Laboratorio'
-                                      : campo === 'sede'
-                                        ? 'Sede'
-                                        : 'Estado'}
-                                :
-                              </span>{' '}
-                              {valor}
-                            </p>
-                          ))}
-                      </div>
-                    )}
-
-                    <div className="imp-campos">
-                      {CAMPOS_TEXTO.map(({ campo, etiqueta, max }) => (
-                        <label className="imp-campo" key={campo}>
-                          <span>
-                            {etiqueta}
-                            {campo === 'nombre' ? ' *' : ''}
-                          </span>
-
-                          <input
-                            type="text"
-                            maxLength={max}
-                            value={fila[campo] ?? ''}
-                            onChange={(evento) =>
-                              cambiarCampo(fila.fila, campo, evento.target.value)
-                            }
-                          />
-                        </label>
-                      ))}
-
-                      <label className="imp-campo">
-                        <span>Año</span>
-
-                        <input
-                          type="number"
-                          min="1900"
-                          max="2100"
-                          step="1"
-                          value={fila.anio ?? ''}
-                          onChange={(evento) =>
-                            cambiarCampo(fila.fila, 'anio', evento.target.value)
-                          }
-                        />
-                      </label>
-
-                      <label className="imp-campo">
-                        <span>Categoría *</span>
-
-                        <select
-                          value={fila.id_categoria ?? ''}
-                          onChange={(evento) =>
-                            cambiarCampo(
-                              fila.fila,
-                              'id_categoria',
-                              evento.target.value ? Number(evento.target.value) : null
-                            )
-                          }
-                        >
-                          <option value="">Seleccione una categoría</option>
-
-                          {catalogos.categorias.map((categoria) => (
-                            <option key={categoria.id_categoria} value={categoria.id_categoria}>
-                              {categoria.nombre}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="imp-campo">
-                        <span>Estado *</span>
-
-                        <select
-                          value={fila.id_estado ?? ''}
-                          onChange={(evento) =>
-                            cambiarCampo(
-                              fila.fila,
-                              'id_estado',
-                              evento.target.value ? Number(evento.target.value) : null
-                            )
-                          }
-                        >
-                          <option value="">Seleccione un estado</option>
-
-                          {catalogos.estados.map((estado) => (
-                            <option key={estado.id_estado} value={estado.id_estado}>
-                              {estado.nombre}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="imp-campo">
-                        <span>Sede</span>
-
-                        <select
-                          value={sedeDeFila(fila) ?? ''}
-                          onChange={(evento) =>
-                            cambiarSede(
-                              fila.fila,
-                              evento.target.value ? Number(evento.target.value) : null
-                            )
-                          }
-                        >
-                          <option value="">Seleccione una sede</option>
-
-                          {sedes.map((sede) => (
-                            <option key={sede.id_sede} value={sede.id_sede}>
-                              {sede.nombre}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="imp-campo">
-                        <span>Laboratorio autorizado *</span>
-
-                        <select
-                          value={fila.id_laboratorio ?? ''}
-                          onChange={(evento) =>
-                            cambiarLaboratorio(
-                              fila.fila,
-                              evento.target.value ? Number(evento.target.value) : null
-                            )
-                          }
-                        >
-                          <option value="">Seleccione un laboratorio</option>
-
-                          {catalogos.laboratorios
-                            .filter(
-                              (laboratorio) =>
-                                !sedeDeFila(fila) || laboratorio.id_sede === sedeDeFila(fila)
-                            )
-                            .map((laboratorio) => (
-                              <option
-                                key={laboratorio.id_laboratorio}
-                                value={laboratorio.id_laboratorio}
-                              >
-                                {laboratorio.codigo} · {laboratorio.nombre}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-
-                      {[
-                        ['caracteristicas', 'Características'],
-                        ['comentarios', 'Comentarios'],
-                      ].map(([campo, etiqueta]) => {
-                        const ampliado =
-                          campo === 'caracteristicas'
-                            ? Boolean(caracteristicasAmpliadas[fila.fila])
-                            : Boolean(comentariosAmpliados[fila.fila]);
-                        const cambiarAmpliado =
-                          campo === 'caracteristicas'
-                            ? setCaracteristicasAmpliadas
-                            : setComentariosAmpliados;
-                        const idCampo = `imp-${campo}-${fila.fila}`;
-
-                        return (
-                          <div className="imp-campo imp-campo-ancho" key={campo}>
-                            <label htmlFor={idCampo}>{etiqueta}</label>
-                            <textarea
-                              id={idCampo}
-                              className={`imp-texto-expandible${ampliado ? ' imp-texto-expandible--ampliado' : ''}`}
-                              rows={ampliado ? 12 : 4}
-                              maxLength={10000}
-                              value={fila[campo] ?? ''}
-                              onChange={(evento) =>
-                                cambiarCampo(fila.fila, campo, evento.target.value)
-                              }
-                            />
-                            <button
-                              type="button"
-                              className="imp-ampliar-campo"
-                              aria-controls={idCampo}
-                              aria-expanded={ampliado}
-                              aria-label={`${ampliado ? 'Reducir' : 'Ampliar'} campo de ${etiqueta.toLowerCase()}`}
-                              onClick={() =>
-                                cambiarAmpliado((anteriores) => ({
-                                  ...anteriores,
-                                  [fila.fila]: !anteriores[fila.fila],
-                                }))
-                              }
-                            >
-                              {ampliado ? 'Reducir campo' : 'Ampliar campo'}
-                              <ChevronDown
-                                size={15}
-                                aria-hidden="true"
-                                className={ampliado ? 'imp-flecha-arriba' : ''}
-                              />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </details>
-                </article>
+                <FilaImportacion
+                  key={fila.fila}
+                  fila={fila}
+                  seleccionada={seleccionadas.includes(fila.fila)}
+                  catalogos={catalogos}
+                  sedes={sedes}
+                  sedeFila={sedeDeFila(fila)}
+                  ocupado={ocupado}
+                  ampliados={{
+                    caracteristicas: Boolean(caracteristicasAmpliadas[fila.fila]),
+                    comentarios: Boolean(comentariosAmpliados[fila.fila]),
+                  }}
+                  nombreCatalogo={nombreCatalogo}
+                  onSeleccionar={seleccionarFila}
+                  onCampo={cambiarCampo}
+                  onSede={cambiarSede}
+                  onLaboratorio={cambiarLaboratorio}
+                  onFilas={setFilas}
+                  onError={setError}
+                  onAmpliar={(campo) =>
+                    (campo === 'caracteristicas'
+                      ? setCaracteristicasAmpliadas
+                      : setComentariosAmpliados)((anteriores) => ({
+                      ...anteriores,
+                      [fila.fila]: !anteriores[fila.fila],
+                    }))
+                  }
+                />
               ))}
             </fieldset>
 
@@ -962,64 +599,13 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
         )}
 
         {paso === 'resultado' && resumen && (
-          <div className="imp-resultado" role="status">
-            {fotosPendientes.length > 0 && (
-              <div className="imp-alerta imp-error">
-                <TriangleAlert size={18} aria-hidden="true" />
-                <div>
-                  <strong>Equipos guardados, fotos pendientes: {fotosPendientes.length}</strong>
-                  <p>
-                    Reintente sin importar los equipos de nuevo. Si cierra, podrá agregar las fotos
-                    desde el detalle del equipo.
-                  </p>
-                  <ul>
-                    {fotosPendientes.map((foto, i) => (
-                      <li key={i}>
-                        {foto.nombre}: {foto.archivo.name} — {foto.error}
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    type="button"
-                    className="btn btn-secundario btn-sm"
-                    disabled={ocupado}
-                    onClick={reintentarFotos}
-                  >
-                    <RefreshCw size={14} aria-hidden="true" />
-                    Reintentar fotos pendientes
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {resumen.importados > 0 ? (
-              <CheckCircle2 size={38} aria-hidden="true" />
-            ) : (
-              <AlertCircle size={38} aria-hidden="true" className="imp-icono-error" />
-            )}
-
-            <h3>{resumen.mensaje}</h3>
-
-            <div className="imp-cifras">
-              <span className="imp-cifra imp-cifra--ok">
-                <strong>{resumen.importados}</strong> importados
-              </span>
-              <span className={`imp-cifra${resumen.rechazados ? ' imp-cifra--error' : ''}`}>
-                <strong>{resumen.rechazados}</strong> rechazados
-              </span>
-              <span className="imp-cifra">
-                <strong>{filas.length}</strong> sin importar
-              </span>
-            </div>
-
-            <p>
-              {resumen.rechazados > 0
-                ? 'Vuelva a la revisión para corregir los equipos rechazados. Los ya importados no se enviarán de nuevo.'
-                : filas.length > 0
-                  ? 'Quedan equipos que no seleccionó; puede revisarlos ahora o cerrar.'
-                  : 'Los equipos importados ya están disponibles en Inventario.'}
-            </p>
-          </div>
+          <PasoResultado
+            resumen={resumen}
+            fotosPendientes={fotosPendientes}
+            filasPendientes={filas.length}
+            ocupado={ocupado}
+            onReintentarFotos={reintentarFotos}
+          />
         )}
       </div>
 

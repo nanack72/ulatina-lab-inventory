@@ -504,7 +504,7 @@ export default function Configuracion({ token, soloRoles = false }) {
                   <span>Entiendo que esta eliminación es permanente y deseo continuar.</span>
                 </label>
 
-                <div className="cfg-modal-acciones">
+                <div className="cfg-modal-acciones mod-acciones">
                   <button
                     type="button"
                     className="btn btn-secundario"
@@ -529,10 +529,20 @@ export default function Configuracion({ token, soloRoles = false }) {
               <form onSubmit={guardar}>
                 <fieldset className="cfg-formulario" disabled={guardando}>
                   {config.campos.map(({ campo, titulo, max, obligatorio, tipo, ayuda }, indice) => (
-                    <label key={campo} className="cfg-campo">
-                      <span>
+                    <label
+                      key={campo}
+                      className={tipo === 'booleano' ? 'cfg-campo cfg-campo-casilla' : 'cfg-campo'}
+                    >
+                      <span className="mod-etiqueta">
                         {titulo}
-                        {obligatorio ? ' *' : ''}
+                        {obligatorio && (
+                          <>
+                            {' '}
+                            <span className="mod-requerido" aria-hidden="true">
+                              *
+                            </span>
+                          </>
+                        )}
                       </span>
 
                       {tipo === 'booleano' ? (
@@ -607,7 +617,7 @@ export default function Configuracion({ token, soloRoles = false }) {
                   ))}
                 </fieldset>
 
-                <div className="cfg-modal-acciones">
+                <div className="cfg-modal-acciones mod-acciones">
                   <button
                     type="button"
                     className="btn btn-secundario"

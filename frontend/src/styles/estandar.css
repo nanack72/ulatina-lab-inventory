@@ -1,10 +1,10 @@
-/* 
-   ESTÁNDAR VISUAL DEL PROYECTO
-   Se importa en main.jsx para unificar:
-   títulos, subtítulos, espaciados y tarjetas.
-   Para cambiar el estilo de toda la app, editá solo las
-   variables de :root.
-    */
+/*
+ * ESTÁNDAR VISUAL DEL PROYECTO
+ * Se importa en main.jsx para unificar:
+ * títulos, subtítulos, espaciados y tarjetas.
+ * Para cambiar el estilo de toda la app, editá solo las
+ * variables de :root.
+ */
 
 :root {
   --std-h1-size: 26px;
@@ -26,7 +26,7 @@
   --std-radio: 12px;
 }
 
-/* ---------- 1. PÁGINAS: mismo relleno y misma separación ---------- */
+/* 1. PÁGINAS: MISMO RELLENO Y MISMA SEPARACIÓN */
 
 .inv-pagina,
 .ini-pagina,
@@ -41,7 +41,7 @@
   padding: var(--std-padding-pagina);
 }
 
-/* Estas páginas antes separaban con margin-bottom: ahora usan gap */
+/* Estas páginas antes separaban con margin-bottom: ahora usan gap. */
 .cfg-encabezado,
 .hg-encabezado,
 .perfil-encabezado {
@@ -52,7 +52,7 @@
   margin-bottom: 0;
 }
 
-/* ---------- 2. TÍTULO DE PÁGINA (h1) ---------- */
+/* 2. TÍTULO DE PÁGINA (H1) */
 
 .inv-encabezado-texto h1,
 .ini-pagina .ini-encabezado h1,
@@ -68,7 +68,7 @@
   line-height: 1.3;
 }
 
-/* ---------- 3. SUBTÍTULO DE PÁGINA ---------- */
+/* 3. SUBTÍTULO DE PÁGINA */
 
 .inv-encabezado-texto p,
 .ini-pagina .ini-encabezado p,
@@ -82,7 +82,7 @@
   line-height: 1.5;
 }
 
-/* ---------- 4. TÍTULO DE TARJETA / PANEL (h2) ---------- */
+/* 4. TÍTULO DE TARJETA / PANEL (H2) */
 
 .ini-pagina .ini-panel-encabezado h2,
 .detalle-tarjeta-encabezado h2,
@@ -97,7 +97,7 @@
   line-height: 1.3;
 }
 
-/* ---------- 5. TARJETAS: mismo borde y radio ---------- */
+/* 5. TARJETAS: MISMO BORDE Y RADIO */
 
 .ini-kpi,
 .ini-panel,
@@ -113,7 +113,7 @@
   border-radius: var(--std-radio);
 }
 
-/* ---------- 6. RESPONSIVE: mismo tamaño de h1 en móvil ---------- */
+/* 6. RESPONSIVE: MISMO TAMAÑO DE H1 EN MÓVIL */
 
 @media (max-width: 650px) {
   :root {

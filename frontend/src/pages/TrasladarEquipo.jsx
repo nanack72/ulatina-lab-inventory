@@ -353,7 +353,9 @@ export default function TrasladarEquipo({ idEquipo, token, onCancelar, onTraslad
                   <label className="registro-campo">
                     <span className="registro-etiqueta">
                       Sede
-                      <span className="registro-requerido"> *</span>
+                      <span className="registro-requerido" aria-hidden="true">
+                        {' *'}
+                      </span>
                     </span>
 
                     <select
@@ -376,7 +378,9 @@ export default function TrasladarEquipo({ idEquipo, token, onCancelar, onTraslad
                   <label className="registro-campo">
                     <span className="registro-etiqueta">
                       Laboratorio autorizado
-                      <span className="registro-requerido"> *</span>
+                      <span className="registro-requerido" aria-hidden="true">
+                        {' *'}
+                      </span>
                     </span>
 
                     <select
