@@ -1,127 +1,230 @@
-.asi-pagina {
-  display: grid;
-  gap: 20px;
-}
-
-.asi-chat {
+.asi-fila {
   display: flex;
-  flex-direction: column;
-  overflow: visible;
-}
-
-.asi-mensajes {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-height: 320px;
-  max-height: min(62vh, 560px);
-  padding: 22px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.asi-inicio {
-  display: grid;
-  justify-items: center;
+  align-items: flex-start;
   gap: 10px;
-  margin: auto;
-  max-width: 560px;
-  text-align: center;
+  min-width: 0;
 }
 
-.asi-inicio-icono {
+.asi-fila--usuario {
+  justify-content: flex-end;
+}
+
+.asi-burbuja {
+  max-width: min(560px, 85%);
+  padding: 10px 16px;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--verde);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 3px rgba(32, 92, 73, 0.18);
+}
+
+.asi-avatar {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--borde);
   border-radius: var(--radio-pildora);
   background: var(--verde-suave);
   color: var(--verde);
 }
 
-.asi-inicio h2 {
-  margin: 0;
-  color: var(--texto-fuerte);
-  font-size: var(--fs-xl);
-  font-weight: 500;
-}
-
-.asi-inicio p {
-  margin: 0;
-  color: var(--texto-suave);
-  font-size: var(--fs-md);
-  line-height: 1.6;
-}
-
-.asi-sugerencias {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.asi-sugerencias button {
-  padding: 8px 14px;
+.asi-tarjeta {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(760px, calc(100% - 42px));
   border: 1px solid var(--borde);
-  border-radius: var(--radio-pildora);
+  border-radius: 4px 16px 16px 16px;
   background: #fff;
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.asi-tarjeta-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 0 16px;
+}
+
+.asi-tarjeta-titulo {
   color: var(--verde);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.asi-copiar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--texto-suave);
   font: inherit;
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 
-.asi-sugerencias button:hover:not(:disabled) {
+.asi-copiar:hover {
+  border-color: var(--borde);
   background: var(--verde-suave);
+  color: var(--verde);
 }
 
-.asi-sugerencias button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.asi-copiar:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
 }
 
-.asi-mensaje {
-  max-width: min(640px, 88%);
-  padding: 11px 15px;
-  border-radius: 14px;
+.asi-copiar--listo {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+/* Contenido formateado de la respuesta */
+
+.asi-contenido {
+  padding: 6px 16px 14px;
+  color: var(--texto);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
-.asi-mensaje p {
+.asi-contenido > * {
   margin: 0;
-  white-space: pre-wrap;
 }
 
-.asi-mensaje--usuario {
-  align-self: flex-end;
-  border-bottom-right-radius: 4px;
-  background: var(--verde);
-  color: #fff;
+.asi-contenido > * + * {
+  margin-top: 10px;
 }
 
-.asi-mensaje--asistente {
-  align-self: flex-start;
-  border: 1px solid var(--borde);
-  border-bottom-left-radius: 4px;
+.asi-contenido strong {
+  color: var(--texto-fuerte);
+  font-weight: 700;
+}
+
+.asi-contenido code {
+  padding: 1px 6px;
+  border-radius: 6px;
   background: var(--verde-suave);
-  color: var(--texto);
+  color: var(--verde-hover);
+  font-size: 0.92em;
 }
+
+.asi-contenido .asi-titulo {
+  color: var(--texto-fuerte);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.asi-contenido ul,
+.asi-contenido ol {
+  padding-left: 22px;
+}
+
+.asi-contenido li + li {
+  margin-top: 4px;
+}
+
+.asi-contenido li::marker {
+  color: var(--verde-medio);
+}
+
+.asi-contenido hr {
+  border: 0;
+  border-top: 1px solid var(--borde);
+}
+
+.asi-tabla {
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+}
+
+.asi-tabla:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+}
+
+.asi-tabla table {
+  width: 100%;
+  min-width: 360px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.asi-tabla th,
+.asi-tabla td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--borde-suave);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* La primera columna (nombre del equipo) es la única que puede partirse en líneas */
+.asi-tabla th:first-child,
+.asi-tabla td:first-child {
+  min-width: 170px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.asi-tabla th {
+  background: var(--verde-suave);
+  color: var(--verde-hover);
+  font-weight: 700;
+}
+
+.asi-tabla tbody tr:nth-child(even) td {
+  background: #f8fbf9;
+}
+
+.asi-tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Fuentes: discretas, al pie de la respuesta */
 
 .asi-fuentes {
-  display: block;
-  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 16px;
+  padding: 8px 0 10px;
+  border-top: 1px dashed var(--borde);
   color: var(--texto-suave);
   font-size: var(--fs-sm);
 }
 
-.asi-pensando {
+.asi-fuentes svg {
+  flex: none;
+}
+
+/* Indicador de carga */
+
+.asi-analizando {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--texto-suave);
+  padding: 12px 16px;
+  color: var(--texto-secundario);
+  font-size: var(--fs-md);
+}
+
+.asi-analizando-texto {
+  animation: asi-pulso 1.6s ease-in-out infinite;
 }
 
 .asi-puntos {
@@ -130,8 +233,8 @@
 }
 
 .asi-puntos i {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--verde-medio);
   animation: asi-latido 1s infinite ease-in-out;
@@ -158,74 +261,20 @@
   }
 }
 
+@keyframes asi-pulso {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .asi-puntos i {
+  .asi-puntos i,
+  .asi-analizando-texto {
     animation: none;
-    opacity: 0.7;
-  }
-}
-
-.asi-formulario {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  padding: 14px 22px 0;
-  border-top: 1px solid var(--borde);
-}
-
-.asi-formulario textarea {
-  flex: 1;
-  min-width: 0;
-  min-height: var(--alto-lg);
-  max-height: 140px;
-  padding: 10px 14px;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-sm);
-  background: #fff;
-  color: var(--texto);
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.5;
-  resize: vertical;
-}
-
-.asi-formulario textarea:focus-visible {
-  outline: none;
-  border-color: var(--verde);
-  box-shadow: var(--sombra-foco);
-}
-
-.asi-formulario textarea:disabled {
-  background: var(--verde-suave);
-  cursor: not-allowed;
-}
-
-.asi-formulario .btn {
-  flex: none;
-  min-height: var(--alto-lg);
-}
-
-.asi-aviso {
-  margin: 0;
-  padding: 8px 22px 16px;
-  color: var(--texto-suave);
-  font-size: var(--fs-sm);
-}
-
-@media (max-width: 600px) {
-  .asi-mensajes {
-    padding: 14px;
-  }
-
-  .asi-mensaje {
-    max-width: 94%;
-  }
-
-  .asi-formulario {
-    padding-inline: 14px;
-  }
-
-  .asi-aviso {
-    padding-inline: 14px;
+    opacity: 0.8;
   }
 }

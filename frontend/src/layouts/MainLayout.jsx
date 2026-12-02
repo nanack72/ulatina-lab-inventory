@@ -19,7 +19,7 @@ import Usuarios from '../pages/Usuarios';
 import Reportes from '../pages/Reportes';
 import Mantenimiento from '../pages/Mantenimiento';
 import Incidencias from '../pages/Incidencias';
-import Asistente from '../pages/Asistente';
+import AsistenteFlotante from '../components/asistente/AsistenteFlotante';
 import { puedeVerReportes } from '../utils/permisosUI';
 
 // Van al final para que las reglas de teléfono pesen más que las de cada página.
@@ -35,7 +35,6 @@ const nombresPaginas = {
   incidencias: 'Incidencias',
   historial: 'Historial',
   reportes: 'Reportes',
-  asistente: 'Asistente',
   usuarios: 'Usuarios',
   configuracion: 'Configuración',
   perfil: 'Mi perfil',
@@ -356,13 +355,7 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
 
     // MI PERFIL
     if (paginaActual === 'perfil') {
-      return (
-        <MiPerfil
-          usuario={usuario}
-          token={token}
-          onTokenActualizado={onTokenActualizado}
-        />
-      );
+      return <MiPerfil usuario={usuario} token={token} onTokenActualizado={onTokenActualizado} />;
     }
 
     // ADMINISTRACIÓN DE USUARIOS
@@ -408,11 +401,6 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
       );
     }
 
-    // ASISTENTE
-    if (paginaActual === 'asistente') {
-      return <Asistente token={token} />;
-    }
-
     // INCIDENCIAS
     if (paginaActual === 'incidencias') {
       return <Incidencias token={token} usuario={usuario} />;
@@ -455,6 +443,8 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
 
         <section className="main-page">{renderizarContenido()}</section>
       </main>
+
+      <AsistenteFlotante token={token} />
     </div>
   );
 }
