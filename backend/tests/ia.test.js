@@ -40,7 +40,13 @@ function crearDb() {
 const respuestaApi = (cuerpo, ok = true, status = 200) => ({
   ok,
   status,
-  json: async () => cuerpo,
+  json: async () => ({
+    candidates: [{ content: { role: 'model', parts: (cuerpo.content || []).map((parte) =>
+      parte.type === 'tool_use'
+        ? { functionCall: { name: parte.name, args: parte.input, id: parte.id } }
+        : { text: parte.text }
+    ) } }],
+  }),
 });
 
 test('validarSolicitud exige pregunta y limita su longitud', () => {
@@ -67,10 +73,10 @@ test('validarSolicitud depura el historial recibido', () => {
   ]);
 });
 
-test('iaConfigurada depende de ANTHROPIC_API_KEY', () => {
+test('iaConfigurada depende de GEMINI_API_KEY', () => {
   assert.equal(iaConfigurada({}), false);
-  assert.equal(iaConfigurada({ ANTHROPIC_API_KEY: '  ' }), false);
-  assert.equal(iaConfigurada({ ANTHROPIC_API_KEY: 'sk-ant-x' }), true);
+  assert.equal(iaConfigurada({ GEMINI_API_KEY: '  ' }), false);
+  assert.equal(iaConfigurada({ GEMINI_API_KEY: 'sk-ant-x' }), true);
 });
 
 test('buscar_equipos consulta con el usuario autenticado y recorta los campos', async () => {
@@ -90,9 +96,7 @@ test('buscar_equipos consulta con el usuario autenticado y recorta los campos', 
     'marca',
     'modelo',
     'nombre',
-    'placa',
     'sede',
-    'serie',
   ]);
   const valores = db.consultas[0];
   assert.equal(valores[0], false); // no es superadministrador
@@ -133,17 +137,17 @@ test('consultarAsistente ejecuta herramientas y devuelve el texto final', async 
     pregunta: '¿Cuántos equipos hay en Heredia?',
     usuario,
     db,
-    env: { ANTHROPIC_API_KEY: 'sk-ant-x' },
+    env: { GEMINI_API_KEY: 'sk-ant-x' },
     fetchFn,
   });
   assert.equal(r.respuesta, 'Hay 3 equipos en Heredia.');
   assert.deepEqual(r.herramientas, ['buscar_equipos']);
-  assert.equal(llamadas[0].url, 'https://api.anthropic.com/v1/messages');
-  assert.equal(llamadas[0].cabeceras['x-api-key'], 'sk-ant-x');
-  assert.match(llamadas[0].cuerpo.system, /Sedes: Heredia/);
-  const segunda = llamadas[1].cuerpo.messages.at(-1);
-  assert.equal(segunda.content[0].type, 'tool_result');
-  assert.equal(segunda.content[0].tool_use_id, 't1');
+  assert.equal(llamadas[0].url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent');
+  assert.equal(llamadas[0].cabeceras['x-goog-api-key'], 'sk-ant-x');
+  assert.match(llamadas[0].cuerpo.systemInstruction.parts[0].text, /Sedes: Heredia/);
+  const segunda = llamadas[1].cuerpo.contents.at(-1);
+  assert.equal(segunda.parts[0].functionResponse.name, 'buscar_equipos');
+  assert.equal(segunda.parts[0].functionResponse.id, 't1');
 });
 
 test('un error de herramienta se informa al modelo sin romper la conversación', async () => {
@@ -156,15 +160,15 @@ test('un error de herramienta se informa al modelo sin romper la conversación',
         content: [{ type: 'tool_use', id: 't9', name: 'inexistente', input: {} }],
       });
     }
-    const ultimo = JSON.parse(opciones.body).messages.at(-1).content[0];
-    assert.equal(ultimo.is_error, true);
+    const ultimo = JSON.parse(opciones.body).contents.at(-1).parts[0].functionResponse.response;
+    assert.equal(typeof ultimo.error, 'string');
     return respuestaApi({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] });
   };
   const r = await consultarAsistente({
     pregunta: 'x',
     usuario,
     db: crearDb(),
-    env: { ANTHROPIC_API_KEY: 'k' },
+    env: { GEMINI_API_KEY: 'k' },
     fetchFn,
   });
   assert.equal(r.respuesta, 'ok');
@@ -183,7 +187,7 @@ test('corta el ciclo si el modelo pide herramientas sin terminar', async () => {
     pregunta: 'x',
     usuario,
     db: crearDb(),
-    env: { ANTHROPIC_API_KEY: 'k' },
+    env: { GEMINI_API_KEY: 'k' },
     fetchFn,
   });
   assert.equal(n, 5);
@@ -202,7 +206,7 @@ test('los errores de la API no exponen detalles internos', async () => {
           pregunta: 'x',
           usuario,
           db: crearDb(),
-          env: { ANTHROPIC_API_KEY: 'k' },
+          env: { GEMINI_API_KEY: 'k' },
           fetchFn: async () => respuestaApi({ error: 'detalle secreto' }, false, status),
         }),
       (error) => error.status === esperado && !/secreto|sk-/.test(error.message)

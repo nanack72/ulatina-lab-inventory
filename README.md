@@ -32,9 +32,9 @@ React, Vite y CSS propio en el frontend. Node.js y Express en el backend. Postgr
 
 Pantalla **Asistente**: consultas en lenguaje natural sobre equipos y mantenimientos.
 
-- Usa la API de Claude desde el backend (`POST /api/ia/consultar`); la clave nunca llega al navegador.
+- Usa la API de Gemini desde el backend (`POST /api/ia/consultar`); la clave nunca llega al navegador.
 - Solo lectura. Cada herramienta reutiliza las consultas existentes, por lo que respeta las sedes y laboratorios asignados al usuario.
-- Configuración en `backend/.env`: `ANTHROPIC_API_KEY` (sin ella el asistente aparece como no configurado), `IA_MODELO` e `IA_LIMITE_POR_MINUTO`.
+- Configuración en `backend/.env`: `GEMINI_API_KEY` (sin ella el asistente aparece como no configurado), `IA_MODELO` e `IA_LIMITE_POR_MINUTO`.
 - Cada consulta tiene costo: hay un límite por usuario y por pregunta (500 caracteres).
 
 ## Pruebas
