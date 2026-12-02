@@ -1,4 +1,4 @@
-// Constantes y funciones de formato para el módulo de mantenimientos
+// Constantes y funciones de formato para el módulo de mantenimientos.
 
 export const TIPOS_MANTENIMIENTO = ['Preventivo', 'Correctivo'];
 

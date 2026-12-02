@@ -23,7 +23,7 @@ async function obtenerBaseUrl() {
     return urlApiActiva;
   }
 
-  // 1. Verificar si ya hay un servidor ejecutándose en localhost:3000
+  // 1. Verificar si ya hay un servidor ejecutándose en localhost:3000.
   try {
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), 600);
@@ -37,10 +37,10 @@ async function obtenerBaseUrl() {
       return urlApiActiva;
     }
   } catch {
-    // Si no responde en el puerto 3000, levantamos una instancia efímera de la aplicación
+    // Si no responde en el puerto 3000, levantamos una instancia efímera de la aplicación.
   }
 
-  // 2. Levantar la aplicación en un puerto libre asignado por el sistema operativo
+  // 2. Levantar la aplicación en un puerto libre asignado por el sistema operativo.
   if (!servidorTest) {
     await new Promise((resolve, reject) => {
       servidorTest = app.listen(0, (err) => {

@@ -1,4 +1,4 @@
-// Constantes y formateadores auxiliares para el módulo de reportes
+// Constantes y formateadores auxiliares para el módulo de reportes.
 
 export const COLORES_ESTADOS = {
   operativo: '#10b981',

@@ -90,7 +90,7 @@ async function solicitarRecuperacion(pool, correo, opciones = {}) {
     await cliente.query('BEGIN');
     enTransaccion = true;
 
-    // Bloquear fila del usuario para serializar solicitudes concurrentes de recuperación
+    // Bloquear fila del usuario para serializar solicitudes concurrentes de recuperación.
     const cuentaActiva = await cliente.query(
       `
         SELECT id_usuario, activo
@@ -110,7 +110,7 @@ async function solicitarRecuperacion(pool, correo, opciones = {}) {
       };
     }
 
-    // Invalidar enlaces previos sin usar del mismo usuario
+    // Invalidar enlaces previos sin usar del mismo usuario.
     await cliente.query(
       `
         UPDATE public.recuperacion_contrasena
@@ -160,7 +160,7 @@ async function solicitarRecuperacion(pool, correo, opciones = {}) {
       '[Recuperación de contraseña] No se pudo enviar el correo:',
       errorCorreo.message
     );
-    // Invalidar el token recién creado si el correo no salió
+    // Invalidar el token recién creado si el correo no salió.
     if (idRecuperacion) {
       await pool
         .query(

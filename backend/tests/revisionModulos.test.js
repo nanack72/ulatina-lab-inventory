@@ -123,7 +123,7 @@ test('paginación real de mantenimientos y permisos con PostgreSQL temporal', as
   await db.exec('INSERT INTO usuario_laboratorio VALUES(1,1,1)');
   assert.equal((await listarMantenimientos(pool, {}, tecnico)).total, 25);
 
-  // Resumen real sobre TODO el conjunto accesible aunque la página limite a 5 o 10 filas (ej. 12 órdenes abiertas)
+  // Resumen real sobre TODO el conjunto accesible aunque la página limite a 5 o 10 filas (ej. 12 órdenes abiertas).
   await db.exec(`
     INSERT INTO bitacora_mantenimiento
     SELECT 100 + n, 1, 2,

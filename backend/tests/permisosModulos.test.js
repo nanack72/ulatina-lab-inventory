@@ -175,7 +175,7 @@ test('Permisos consistentes: solo Superadministrador es global; Director, Coordi
     '../config/database': pool,
   });
 
-  // Montar reportesRoutes reales con un verificador de token configurable por cabecera de prueba
+  // Montar reportesRoutes reales con un verificador de token configurable por cabecera de prueba.
   const reportesRouter = cargarEnVm(path.join(__dirname, '../src/routes/reportesRoutes.js'), {
     '../controllers/reportesController': repCtrl,
     '../middlewares/permisosMiddleware': permisosMiddleware,
@@ -227,7 +227,7 @@ test('Permisos consistentes: solo Superadministrador es global; Director, Coordi
   const coordLab1 = { idUsuario: 3, rol: 'Coordinador' };
   const adminSinLabs = { idUsuario: 4, rol: 'Administrador' };
 
-  // 1. Director y Administrador SIN laboratorios asignados deben ser bloqueados en TODOS los módulos
+  // 1. Director y Administrador SIN laboratorios asignados deben ser bloqueados en TODOS los módulos.
   for (const usuarioSinLabs of [directorSinLabs, adminSinLabs]) {
     const crearMant = await invocar(
       mantCtrl.crearMantenimiento,
@@ -345,7 +345,7 @@ test('Permisos consistentes: solo Superadministrador es global; Director, Coordi
     assert.equal(respRutaLab.status, 403);
   }
 
-  // 2. Coordinador asignado SOLO a Lab 1 opera en Lab 1 y queda bloqueado en Lab 2
+  // 2. Coordinador asignado SOLO a Lab 1 opera en Lab 1 y queda bloqueado en Lab 2.
   const listaCoord = await invocar(mantCtrl.obtenerMantenimientos, { query: {} }, coordLab1);
   assert.equal(listaCoord.body.total, 1);
   assert.equal(listaCoord.body.data[0].id_laboratorio, 1);
@@ -388,7 +388,7 @@ test('Permisos consistentes: solo Superadministrador es global; Director, Coordi
   });
   assert.equal(respCoordLab2.status, 403);
 
-  // 3. Superadministrador conserva acceso global sin asignaciones manuales
+  // 3. Superadministrador conserva acceso global sin asignaciones manuales.
   assert.equal(
     (await invocar(mantCtrl.obtenerMantenimientos, { query: {} }, superAdmin)).body.total,
     2
@@ -412,7 +412,7 @@ test('Permisos consistentes: solo Superadministrador es global; Director, Coordi
 });
 
 test('Endurecimiento de seguridad: catálogos exigen JWT, login limita longitud y errores no filtran migraciones', async (t) => {
-  // 1. sedesRoutes, categoriasRoutes y estadosRoutes exigen verificarToken
+  // 1. sedesRoutes, categoriasRoutes y estadosRoutes exigen verificarToken.
   const authMock = {
     verificarToken: (req, res, next) => {
       if (req.headers.authorization !== 'Bearer token-valido') {
@@ -460,7 +460,7 @@ test('Endurecimiento de seguridad: catálogos exigen JWT, login limita longitud 
     assert.equal(conToken.status, 200, `${ruta} debe responder 200 con JWT válido`);
   }
 
-  // 2. login rechaza contraseñas > 72 bytes o correos > 254 chars con 401 genérico sin consultar BD
+  // 2. Login rechaza contraseñas > 72 bytes o correos > 254 chars con 401 genérico sin consultar BD.
   let consultasBd = 0;
   const authCtrl = cargarEnVm(path.join(__dirname, '../src/controllers/authController.js'), {
     '../config/database': {
@@ -495,7 +495,7 @@ test('Endurecimiento de seguridad: catálogos exigen JWT, login limita longitud 
   }
   assert.equal(consultasBd, 0, 'Payloads fuera de longitud no deben consultar la base de datos');
 
-  // 3. evidenciasController no expone nombres de archivos de migración ante 42703/42501
+  // 3. evidenciasController no expone nombres de archivos de migración ante 42703/42501.
   const evCtrlError = cargarEnVm(path.join(__dirname, '../src/controllers/evidenciasController.js'), {
     '../utils/accesoEquipos': {
       verificarAccesoEquipo: async () => false,
@@ -610,7 +610,7 @@ test('Roles en incidencias: Profesor reporta en su laboratorio sin cambiar estad
   t.after(() => new Promise((resolve) => srv.close(resolve)));
   const base = `http://127.0.0.1:${srv.address().port}/api/incidencias`;
 
-  // 1. Profesor reporta incidencia en su laboratorio asignado -> 201
+  // 1. Profesor reporta incidencia en su laboratorio asignado -> 201.
   const profOk = await fetch(base, {
     method: 'POST',
     headers: {
@@ -629,7 +629,7 @@ test('Roles en incidencias: Profesor reporta en su laboratorio sin cambiar estad
   const creada = await profOk.json();
   assert.equal(creada.data.estado_incidencia, 'Abierta');
 
-  // 2. Profesor NO puede reportar en laboratorio no asignado -> 403
+  // 2. Profesor NO puede reportar en laboratorio no asignado -> 403.
   const profLabAjeno = await fetch(base, {
     method: 'POST',
     headers: {
@@ -646,7 +646,7 @@ test('Roles en incidencias: Profesor reporta en su laboratorio sin cambiar estad
   });
   assert.equal(profLabAjeno.status, 403);
 
-  // 3. Profesor NO puede cambiar estado de incidencias -> 403
+  // 3. Profesor NO puede cambiar estado de incidencias -> 403.
   const profPatch = await fetch(`${base}/${creada.data.id_incidencia}/estado`, {
     method: 'PATCH',
     headers: {
@@ -658,7 +658,7 @@ test('Roles en incidencias: Profesor reporta en su laboratorio sin cambiar estad
   });
   assert.equal(profPatch.status, 403);
 
-  // 4. Consulta TI puede listar su laboratorio (200), pero NO reportar ni cambiar estado (403)
+  // 4. Consulta TI puede listar su laboratorio (200), pero NO reportar ni cambiar estado (403).
   const tiGet = await fetch(base, {
     headers: { 'x-test-user': '11', 'x-test-rol': 'Consulta TI' },
   });

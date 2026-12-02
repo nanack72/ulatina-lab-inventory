@@ -1,6 +1,6 @@
 const API_URL = '/api/auth';
 
-// Iniciar sesión con correo institucional y contraseña
+// Iniciar sesión con correo institucional y contraseña.
 export async function iniciarSesion(correo, contrasena) {
   let respuesta;
 
@@ -35,7 +35,7 @@ export async function iniciarSesion(correo, contrasena) {
   };
 }
 
-// Cerrar sesión revocando el JWT en el backend
+// Cerrar sesión revocando el JWT en el backend.
 export async function cerrarSesion(token) {
   if (!token) {
     throw new Error('No se encontró un token de sesión válido.');
@@ -71,7 +71,7 @@ export async function cerrarSesion(token) {
   return resultado;
 }
 
-// Solicitar enlace temporal de recuperación de contraseña por correo
+// Solicitar enlace temporal de recuperación de contraseña por correo.
 export async function solicitarRecuperacionContrasena(correo) {
   let respuesta;
 
@@ -101,7 +101,7 @@ export async function solicitarRecuperacionContrasena(correo) {
   return resultado;
 }
 
-// Validar si un enlace temporal de recuperación sigue vigente
+// Validar si un enlace temporal de recuperación sigue vigente.
 export async function validarTokenRecuperacion(token, signal) {
   let respuesta;
 
@@ -133,7 +133,7 @@ export async function validarTokenRecuperacion(token, signal) {
   return resultado;
 }
 
-// Restablecer contraseña con token temporal de un solo uso
+// Restablecer contraseña con token temporal de un solo uso.
 export async function restablecerContrasena(token, contrasenaNueva) {
   let respuesta;
 

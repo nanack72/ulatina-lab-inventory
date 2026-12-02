@@ -161,9 +161,7 @@ export default function Inventario({
 
   return (
     <div className="inv-pagina">
-      {/* 
-          ENCABEZADO DEL INVENTARIO
-           */}
+      {/* ENCABEZADO DEL INVENTARIO */}
 
       <div className="inv-encabezado">
         <div className="inv-encabezado-texto">
@@ -211,9 +209,7 @@ export default function Inventario({
         </div>
       </div>
 
-      {/* 
-          CONTENEDOR PRINCIPAL
-           */}
+      {/* CONTENEDOR PRINCIPAL */}
 
       {equipoRestaurar && puedeGestionarEliminados && (
         <RestaurarEquipo
@@ -270,9 +266,7 @@ export default function Inventario({
         }
         tabIndex={puedeGestionarEliminados ? 0 : undefined}
       >
-        {/* 
-            BUSCADOR Y FILTROS
-             */}
+        {/* BUSCADOR Y FILTROS */}
 
         <div className="inv-barra-filtros">
           {/* BUSCADOR */}
@@ -302,9 +296,7 @@ export default function Inventario({
           </div>
         </div>
 
-        {/* 
-            FILTROS ACTIVOS
-             */}
+        {/* FILTROS ACTIVOS */}
 
         {filtrosActivos.length > 0 && (
           <div className="inv-filtros-activos">
@@ -332,9 +324,7 @@ export default function Inventario({
           </div>
         )}
 
-        {/* 
-            MENSAJE DE ERROR
-             */}
+        {/* MENSAJE DE ERROR */}
 
         {error && (
           <Notificacion tipo="error">
@@ -346,9 +336,7 @@ export default function Inventario({
           </Notificacion>
         )}
 
-        {/* 
-            CARGANDO EQUIPOS
-             */}
+        {/* CARGANDO EQUIPOS */}
 
         {cargando && !error && (
           <div className="inv-mensaje" role="status">
@@ -356,9 +344,7 @@ export default function Inventario({
           </div>
         )}
 
-        {/* 
-            TABLA DEL INVENTARIO
-             */}
+        {/* TABLA DEL INVENTARIO */}
 
         {!cargando && !error && (
           <>
@@ -436,9 +422,7 @@ export default function Inventario({
               </table>
             </div>
 
-            {/* 
-                PAGINACIÓN
-                 */}
+            {/* PAGINACIÓN */}
 
             <Paginacion
               pagina={paginaActual}

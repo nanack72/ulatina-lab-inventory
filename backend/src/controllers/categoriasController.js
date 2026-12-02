@@ -1,6 +1,6 @@
 const pool = require('../config/database');
 
-// Obtener todas las categorías
+// Obtener todas las categorías.
 const obtenerCategorias = async (req, res) => {
   try {
     const resultado = await pool.query(`

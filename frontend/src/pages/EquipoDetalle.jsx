@@ -242,9 +242,7 @@ export default function EquipoDetalle({
       {/* CONTENIDO */}
       {!cargando && !error && equipo && (
         <>
-          {/* 
-              ENCABEZADO PRINCIPAL
-               */}
+          {/* ENCABEZADO PRINCIPAL */}
 
           <header className="detalle-principal">
             <div className="detalle-principal-icono">
@@ -269,9 +267,7 @@ export default function EquipoDetalle({
               </div>
             </div>
 
-            {/* 
-                ESTADO Y ACCIONES
-                 */}
+            {/* ESTADO Y ACCIONES */}
 
             <div className="detalle-acciones-encabezado">
               {/* ESTADO ACTUAL */}
@@ -288,9 +284,7 @@ export default function EquipoDetalle({
                 </button>
               )}
 
-              {/* 
-                  MENÚ MÁS ACCIONES
-                   */}
+              {/* MENÚ MÁS ACCIONES */}
 
               {mostrarMenuAcciones && (
                 <div className="detalle-menu-acciones" ref={menuAccionesRef}>
@@ -356,9 +350,7 @@ export default function EquipoDetalle({
             </div>
           </header>
 
-          {/* 
-              PESTAÑAS
-               */}
+          {/* PESTAÑAS */}
 
           <nav className="detalle-pestanas" aria-label="Secciones del equipo">
             <button
@@ -386,9 +378,7 @@ export default function EquipoDetalle({
             </button>
           </nav>
 
-          {/* 
-              DETALLES DEL EQUIPO
-               */}
+          {/* DETALLES DEL EQUIPO */}
 
           {seccionActiva === 'detalles' && (
             <div className="detalle-columnas">
@@ -433,9 +423,7 @@ export default function EquipoDetalle({
             </div>
           )}
 
-          {/* 
-              HISTORIALES
-               */}
+          {/* HISTORIALES */}
 
           {seccionActiva === 'historiales' && (
             <div className="detalle-historiales">

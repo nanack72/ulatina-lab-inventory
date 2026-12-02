@@ -8,10 +8,10 @@ const { leerLibroComoFilas } = require('../src/utils/leerExcelFilas');
 // Cargar variables de entorno desde backend/.env
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
-// Reutilizar el pool de conexión hacia Neon PostgreSQL
+// Reutilizar el pool de conexión hacia Neon PostgreSQL.
 const pool = require('../src/config/database');
 
-// Ruta predeterminada al archivo Excel institucional (admite override por argumento o variable de entorno)
+// Ruta predeterminada al archivo Excel institucional (admite override por argumento o variable de entorno).
 const EXCEL_PATH =
   process.argv.slice(2).find((a) => !a.startsWith('--')) ||
   process.env.EXCEL_SEED_PATH ||
@@ -84,7 +84,7 @@ const LABORATORIOS_REQUERIDOS = [
   },
 ];
 
-// Busca un usuario para asociarlo al trigger de auditoría de equipo
+// Busca un usuario para asociarlo al trigger de auditoría de equipo.
 async function resolverUsuarioResponsable(client) {
   const res = await client.query(`
     SELECT u.id_usuario, u.nombre_completo, r.nombre AS rol
@@ -105,7 +105,7 @@ async function resolverUsuarioResponsable(client) {
     return res.rows[0].id_usuario;
   }
 
-  // Respaldo: cualquier usuario existente en la tabla
+  // Respaldo: cualquier usuario existente en la tabla.
   const fallback = await client.query(
     'SELECT id_usuario FROM public.usuario ORDER BY id_usuario ASC LIMIT 1'
   );
@@ -119,7 +119,7 @@ async function resolverUsuarioResponsable(client) {
   return fallback.rows[0].id_usuario;
 }
 
-// Revisa si ya existe la sede Heredia o la crea
+// Revisa si ya existe la sede Heredia o la crea.
 async function asegurarSedeHeredia(client) {
   const buscar = await client.query(
     `SELECT id_sede FROM public.sede WHERE LOWER(TRIM(nombre)) = 'heredia' LIMIT 1`
@@ -136,9 +136,9 @@ async function asegurarSedeHeredia(client) {
   return insertar.rows[0].id_sede;
 }
 
-// Revisa si existe el estado 'Operativo' o lo crea
+// Revisa si existe el estado 'Operativo' o lo crea.
 async function asegurarEstadoOperativo(client) {
-  // 1. Verificar si ya existe por nombre 'Operativo'
+  // 1. Verificar si ya existe por nombre 'Operativo'.
   const porNombre = await client.query(
     `SELECT id_estado FROM public.estado WHERE LOWER(TRIM(nombre)) = 'operativo' LIMIT 1`
   );
@@ -146,7 +146,7 @@ async function asegurarEstadoOperativo(client) {
     return porNombre.rows[0].id_estado;
   }
 
-  // 2. Verificar si el id_estado = 1 está libre para insertar 'Operativo' con id 1
+  // 2. Verificar si el id_estado = 1 está libre para insertar 'Operativo' con id 1.
   const porIdUno = await client.query(
     `SELECT id_estado FROM public.estado WHERE id_estado = 1 LIMIT 1`
   );
@@ -162,7 +162,7 @@ async function asegurarEstadoOperativo(client) {
     return insUno.rows[0].id_estado;
   }
 
-  // 3. Si el ID 1 estaba ocupado por otro estado, insertar 'Operativo' con la secuencia
+  // 3. Si el ID 1 estaba ocupado por otro estado, insertar 'Operativo' con la secuencia.
   const insSeq = await client.query(`
     INSERT INTO public.estado (nombre, descripcion)
     VALUES ('Operativo', 'Equipo en correcto funcionamiento y disponible en laboratorio')
@@ -173,7 +173,7 @@ async function asegurarEstadoOperativo(client) {
   return insSeq.rows[0].id_estado;
 }
 
-// Crea o actualiza las categorías en la base de datos
+// Crea o actualiza las categorías en la base de datos.
 async function asegurarCategorias(client) {
   const mapaCategorias = {};
 
@@ -194,7 +194,7 @@ async function asegurarCategorias(client) {
   return mapaCategorias;
 }
 
-// Revisa o crea los laboratorios de la sede
+// Revisa o crea los laboratorios de la sede.
 async function asegurarLaboratorios(client, idSedeHeredia) {
   const mapaLaboratorios = {};
 
@@ -228,18 +228,18 @@ async function asegurarLaboratorios(client, idSedeHeredia) {
   return mapaLaboratorios;
 }
 
-// Limpia saltos de línea y espacios en blanco
+// Limpia saltos de línea y espacios en blanco.
 function limpiarTexto(valor) {
   if (valor === undefined || valor === null) return '';
   return String(valor).replace(/\r\n/g, '\n').trim();
 }
 
-// Deja el texto en una sola línea limpia
+// Deja el texto en una sola línea limpia.
 function limpiarLinea(valor) {
   return limpiarTexto(valor).replace(/\s+/g, ' ').trim();
 }
 
-// Relaciona el texto de ubicación del Excel con el laboratorio
+// Relaciona el texto de ubicación del Excel con el laboratorio.
 function resolverCodigoLaboratorio(ubicacionTexto) {
   const u = limpiarLinea(ubicacionTexto).toLowerCase();
 
@@ -283,7 +283,7 @@ function resolverCodigoLaboratorio(ubicacionTexto) {
   };
 }
 
-// Extrae las placas de la celda del Excel
+// Extrae las placas de la celda del Excel.
 function extraerPlacas(celdaPlaca) {
   const raw = limpiarTexto(celdaPlaca);
   if (!raw) return [];
@@ -296,23 +296,23 @@ function extraerPlacas(celdaPlaca) {
   return tokens;
 }
 
-// Busca si viene el año en las observaciones
+// Busca si viene el año en las observaciones.
 function inferirAnio(nombreEquipo, textoObservaciones) {
   const texto = `${nombreEquipo} ${textoObservaciones}`;
 
-  // Año explícito (ej. "Equipo comprado el 2021")
+  // Año explícito (ej. "Equipo comprado el 2021").
   const matchAnioExplicito = texto.match(/\b(201[0-9]|202[0-6])\b/);
   if (matchAnioExplicito) {
     return parseInt(matchAnioExplicito[1], 10);
   }
 
-  // Sin año explícito en el Excel no se estima: queda NULL
+  // Sin año explícito en el Excel no se estima: queda NULL.
   return null;
 }
 
-// Clasifica el equipo según el texto que viene en el Excel
+// Clasifica el equipo según el texto que viene en el Excel.
 function clasificarEquipo(nombreCrudo, codigoLab, detalleMantenimiento, observacionesVidaUtil) {
-  // Quitar prefijo numérico de lote (ej. "4 Laptop HP EliteBook 840 G9" -> "Laptop HP EliteBook 840 G9")
+  // Quitar prefijo numérico de lote (ej. "4 Laptop HP EliteBook 840 G9" -> "Laptop HP EliteBook 840 G9").
   let nombreBase = limpiarLinea(nombreCrudo).replace(/^\d+\s+(?=[A-Za-zÁÉÍÓÚáéíóú])/i, '');
   if (nombreBase.endsWith('.')) {
     nombreBase = nombreBase.slice(0, -1).trim();
@@ -326,7 +326,7 @@ function clasificarEquipo(nombreCrudo, codigoLab, detalleMantenimiento, observac
   let modelo = 'Estándar';
   let caracteristicas = limpiarLinea(detalleMantenimiento) || 'Equipo de laboratorio Sede Heredia';
 
-  // 1. Laptops HP EliteBook 840 G9
+  // 1. Laptops HP EliteBook 840 G9.
   if (nLower.includes('laptop') || nLower.includes('elitebook')) {
     nombreBase = 'Laptop HP EliteBook 840 G9';
     categoria = 'Cómputo Portátil';
@@ -335,7 +335,7 @@ function clasificarEquipo(nombreCrudo, codigoLab, detalleMantenimiento, observac
     caracteristicas =
       'Portátil empresarial 14", conectividad Bluetooth y Wi-Fi, Windows / Office 365 instalado.';
   }
-  // 2. Computadoras de escritorio (Linktech)
+  // 2. Computadoras de escritorio (Linktech).
   else if (nLower.includes('computadora')) {
     nombreBase = 'Computadora de Escritorio Laboratorio';
     categoria = 'Cómputo de Escritorio';
@@ -344,7 +344,7 @@ function clasificarEquipo(nombreCrudo, codigoLab, detalleMantenimiento, observac
     caracteristicas =
       'Estación de trabajo para entornos virtuales (NetBeans, Packet Tracer); actualización proyectada a SSD 480 GB y >= 8 GB RAM.';
   }
-  // 3. Servidores y Racks Cisco
+  // 3. Servidores y Racks Cisco.
   else if (nLower.includes('servidor')) {
     if (codigoLab === 'B1-CISCO1' || obsLower.includes('routers y switches cisco')) {
       nombreBase = 'Servidor y Rack de Comunicaciones Cisco';
@@ -362,7 +362,7 @@ function clasificarEquipo(nombreCrudo, codigoLab, detalleMantenimiento, observac
         'Servidor para virtualización local (VMware / Windows Server) con controladora RAID, fuentes redundantes y tarjetas de red.';
     }
   }
-  // 4. Tótems publicitarios / Pantallas táctiles
+  // 4. Tótems publicitarios / Pantallas táctiles.
   else if (nLower.includes('tótem') || nLower.includes('totem') || nLower.includes('pantalla')) {
     nombreBase = 'Tótem Publicitario Pantalla Táctil LCD';
     categoria = 'Pantallas y Audiovisual';
@@ -371,7 +371,7 @@ function clasificarEquipo(nombreCrudo, codigoLab, detalleMantenimiento, observac
     caracteristicas =
       'Pantalla táctil LCD vertical con conectividad a Internet y sistema integrado.';
   }
-  // 5. Impresora Dremel 3D
+  // 5. Impresora Dremel 3D.
   else if (nLower.includes('impresora') && nLower.includes('3d')) {
     nombreBase = 'Impresora 3D Dremel';
     categoria = 'Maquinaria y Automatización';
@@ -379,7 +379,7 @@ function clasificarEquipo(nombreCrudo, codigoLab, detalleMantenimiento, observac
     modelo = 'DigiLab 3D';
     caracteristicas = 'Impresora 3D de filamento con extrusor hotend y ventilación activa.';
   }
-  // 6. Tornos, fresadoras, banda automatizada, hornos, cuarto frío, aire acondicionado
+  // 6. Tornos, fresadoras, banda automatizada, hornos, cuarto frío, aire acondicionado.
   else if (
     nLower.includes('torno') ||
     nLower.includes('fresadora') ||
@@ -466,13 +466,13 @@ function clasificarEquipo(nombreCrudo, codigoLab, detalleMantenimiento, observac
   };
 }
 
-// Lee las hojas 'Mantenimientos 2026' y 'MANT-Anexo 5' del Excel
+// Lee las hojas 'Mantenimientos 2026' y 'MANT-Anexo 5' del Excel.
 function leerFilasExcelHeredia(workbook) {
   const registrosExtraidos = [];
   let totalFilasAnalizadas = 0;
   let filasHerediaDetectadas = 0;
 
-  // 1. Hoja: "Mantenimientos 2026"
+  // 1. Hoja: "Mantenimientos 2026".
 
   if (workbook.Sheets['Mantenimientos 2026']) {
     const filasHoja1 = workbook.Sheets['Mantenimientos 2026'];
@@ -494,7 +494,7 @@ function leerFilasExcelHeredia(workbook) {
       if (!nombreEquipo) continue;
       totalFilasAnalizadas++;
 
-      // Caso especial fila 47: "Horno de Conveccion" en "Edificio E Laboratorio Multifuncional" viene con la celda Sede en blanco
+      // Caso especial fila 47: "Horno de Conveccion" en "Edificio E Laboratorio Multifuncional" viene con la celda Sede en blanco.
       const esHeredia =
         /heredia/i.test(sede) ||
         (sede === '' && /edificio\s*e\s*laboratorio\s*multifuncional/i.test(ubicacion));
@@ -540,7 +540,7 @@ function leerFilasExcelHeredia(workbook) {
           categoriaNombre: info.categoria,
           nombre: info.nombre,
           placa_institucional: placa.slice(0, 100),
-          numero_serie: null, // El Excel no incluye números de serie; no se inventan
+          numero_serie: null, // El Excel no incluye números de serie; no se inventan.
           marca: info.marca,
           modelo: info.modelo,
           anio: info.anio,
@@ -551,7 +551,7 @@ function leerFilasExcelHeredia(workbook) {
     }
   }
 
-  // 2. Hoja: "MANT-Anexo 5"
+  // 2. Hoja: "MANT-Anexo 5".
 
   if (workbook.Sheets['MANT-Anexo 5']) {
     const filasAnexo = workbook.Sheets['MANT-Anexo 5'];
@@ -580,7 +580,7 @@ function leerFilasExcelHeredia(workbook) {
       const info = clasificarEquipo(nombreEquipo, codigoLab, justificacion, obsVidaUtil);
       const placas = extraerPlacas(celdaPlaca);
 
-      // En Anexo 5, la fila "6 Computadoras" en Laboratorio linktech indica 6 equipos sin placa individual
+      // En Anexo 5, la fila "6 Computadoras" en Laboratorio linktech indica 6 equipos sin placa individual.
       const matchCantidadNombre = nombreEquipo.match(/^(\d+)\s+computadoras/i);
       const cantidadEquipos = matchCantidadNombre
         ? parseInt(matchCantidadNombre[1], 10)
@@ -612,7 +612,7 @@ function leerFilasExcelHeredia(workbook) {
           categoriaNombre: info.categoria,
           nombre: info.nombre,
           placa_institucional: placa.slice(0, 100),
-          numero_serie: null, // El Excel no incluye números de serie; no se inventan
+          numero_serie: null, // El Excel no incluye números de serie; no se inventan.
           marca: info.marca,
           modelo: info.modelo,
           anio: info.anio,
@@ -675,7 +675,7 @@ async function ejecutarSeed() {
   try {
     await client.query('BEGIN');
 
-    // Resolver el usuario técnico/administrador para los triggers trg_historial_estado y trg_historial_ubicacion
+    // Resolver el usuario técnico/administrador para los triggers trg_historial_estado y trg_historial_ubicacion.
     const idUsuarioAuditoria = await resolverUsuarioResponsable(client);
     await client.query("SELECT set_config('app.usuario_id', $1, true)", [
       String(idUsuarioAuditoria),

@@ -13,7 +13,7 @@ const {
 } = require('../src/utils/compresionImagen');
 
 async function crearJpegGrande(ancho = 2400, alto = 1800) {
-  // Genera una imagen con gradiente y textura para que tenga peso real antes de comprimir
+  // Genera una imagen con gradiente y textura para que tenga peso real antes de comprimir.
   const canales = 3;
   const raw = Buffer.alloc(ancho * alto * canales);
   for (let y = 0; y < alto; y++) {
@@ -156,7 +156,7 @@ test('Migración 010 con pes_runtime: guarda y sirve evidencias comprimidas en P
     return res;
   };
 
-  // 1. Subir evidencia grande: se comprime y se guarda en PostgreSQL bajo pes_runtime
+  // 1. Subir evidencia grande: se comprime y se guarda en PostgreSQL bajo pes_runtime.
   const fotoGrande = await crearJpegGrande(1920, 1080);
   const subida = await invocar(modCtrl.exports.subirEvidencia, {
     file: { buffer: fotoGrande, mimetype: 'image/jpeg', originalname: 'celular.jpg' },
@@ -170,7 +170,7 @@ test('Migración 010 con pes_runtime: guarda y sirve evidencias comprimidas en P
 
   const idNueva = subida.body.data.id_evidencia;
 
-  // 2. Servir la nueva evidencia directamente desde PostgreSQL (bytea)
+  // 2. Servir la nueva evidencia directamente desde PostgreSQL (bytea).
   const descargaBd = await invocar(modCtrl.exports.obtenerArchivoEvidencia, {
     params: { id: String(idNueva) }
   });
@@ -180,21 +180,21 @@ test('Migración 010 con pes_runtime: guarda y sirve evidencias comprimidas en P
   assert.equal(descargaBd.headers['X-Content-Type-Options'], 'nosniff');
   assert.equal(detectarMimePorFirma(descargaBd.payload), 'image/webp');
 
-  // 3. Respaldo en disco funciona únicamente para el registro histórico viejo sin datos en BD
+  // 3. Respaldo en disco funciona únicamente para el registro histórico viejo sin datos en BD.
   const descargaHist = await invocar(modCtrl.exports.obtenerArchivoEvidencia, {
     params: { id: '1' }
   });
   assert.equal(descargaHist.codigo, 200);
   assert.equal(descargaHist.archivo, archivoHistorico);
 
-  // 4. RN11: bloquea subir evidencia en orden completada
+  // 4. RN11: bloquea subir evidencia en orden completada.
   const bloqueada = await invocar(modCtrl.exports.subirEvidencia, {
     file: { buffer: pngMinimo, mimetype: 'image/png' },
     body: { id_bitacora: '2', tipo_evidencia: 'Durante' }
   });
   assert.equal(bloqueada.codigo, 409);
 
-  // 5. RN11 / RNF06: pes_runtime NO tiene permisos de UPDATE ni DELETE sobre evidencia_fotografica
+  // 5. RN11 / RNF06: pes_runtime NO tiene permisos de UPDATE ni DELETE sobre evidencia_fotografica.
   await assert.rejects(
     () => db.query('DELETE FROM public.evidencia_fotografica WHERE id_evidencia = $1', [idNueva]),
     (err) => err.code === '42501'
@@ -204,7 +204,7 @@ test('Migración 010 con pes_runtime: guarda y sirve evidencias comprimidas en P
     (err) => err.code === '42501'
   );
 
-  // 6. CHECK de BD impide guardar mime inválido o datos sin mime
+  // 6. CHECK de BD impide guardar mime inválido o datos sin mime.
   await assert.rejects(
     () =>
       db.query(

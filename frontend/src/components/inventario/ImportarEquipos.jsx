@@ -153,7 +153,7 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
     );
   }
 
-  // Sedes distintas de los laboratorios autorizados
+  // Sedes distintas de los laboratorios autorizados.
   const sedes = [
     ...new Map(
       catalogos.laboratorios.map((lab) => [

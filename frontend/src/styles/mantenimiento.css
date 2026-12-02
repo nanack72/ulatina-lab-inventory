@@ -125,7 +125,7 @@
   }
 }
 
-/* Modal Registrar mantenimiento */
+/* Modal Registrar mantenimiento. */
 .mod-campos.mant-fila-tres {
   grid-template-columns: 1fr 1fr 130px;
 }

@@ -90,13 +90,13 @@ test('Resumen general clasifica estados correctamente sin contar "No operativo" 
 
   assert.strictEqual(res.codigo, 200);
   assert.strictEqual(res.body.success, true);
-  // 9 activos (el equipo 10 está eliminado lógicamente)
+  // 9 activos (el equipo 10 está eliminado lógicamente).
   assert.strictEqual(res.body.data.total_equipos, 9);
-  // Solo Operativo (1) + Activo (1) = 2; No operativo e Inoperativo NO se suman
+  // Solo Operativo (1) + Activo (1) = 2; No operativo e Inoperativo NO se suman.
   assert.strictEqual(res.body.data.equipos_por_estado.operativo, 2);
-  // Solo En mantenimiento (1); Sin mantenimiento NO se suma
+  // Solo En mantenimiento (1); Sin mantenimiento NO se suma.
   assert.strictEqual(res.body.data.equipos_por_estado.en_mantenimiento, 1);
-  // Solo Dañado (1); No dañado NO se suma
+  // Solo Dañado (1); No dañado NO se suma.
   assert.strictEqual(res.body.data.equipos_por_estado.danado, 1);
   assert.strictEqual(res.body.data.mantenimientos.preventivos, 1);
   assert.strictEqual(res.body.data.mantenimientos.correctivos, 1);
@@ -218,7 +218,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
     return { codigo, headers, bodyJson, buffer: Buffer.concat(fragmentos) };
   };
 
-  // 1. Validación estricta de filtros inválidos antes de consultar
+  // 1. Validación estricta de filtros inválidos antes de consultar.
   for (const queryInvalida of [
     { id_sede: 'abc' },
     { id_laboratorio: '0' },
@@ -230,7 +230,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
     assert.strictEqual(resp.bodyJson?.success, false);
   }
 
-  // 2. Sin filtros: 4 hojas completas (Inventario y Fallas frecuentes excluyen equipo eliminado)
+  // 2. Sin filtros: 4 hojas completas (Inventario y Fallas frecuentes excluyen equipo eliminado).
   const completo = await ejecutarExcel({});
   assert.strictEqual(completo.codigo, 200);
   assert.ok(
@@ -248,7 +248,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
   assert.strictEqual(libroCompleto.getWorksheet('Mantenimientos').actualRowCount - 1, 3);
   assert.strictEqual(libroCompleto.getWorksheet('Incidencias').actualRowCount - 1, 3);
   assert.strictEqual(libroCompleto.getWorksheet('Fallas frecuentes').actualRowCount - 1, 2);
-  // PC Heredia tiene 1 correctivo + 2 incidencias = 3 fallas (recurrente: Sí)
+  // PC Heredia tiene 1 correctivo + 2 incidencias = 3 fallas (recurrente: Sí).
   assert.strictEqual(
     libroCompleto.getWorksheet('Fallas frecuentes').getRow(2).getCell(3).value,
     'PL-H1'
@@ -259,7 +259,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
     'Sí'
   );
 
-  // 2b. Endpoint obtenerFallasFrecuentes (RF26 / RU10): exactitud de conteos, filtros y RBAC
+  // 2b. Endpoint obtenerFallasFrecuentes (RF26 / RU10): exactitud de conteos, filtros y RBAC.
   const ejecutarFallas = async (query, usuario = { idUsuario: 1, rol: 'Superadministrador' }) => {
     let codigo = 200;
     let body = null;
@@ -279,7 +279,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
     return { codigo, body };
   };
 
-  // Agregar incidencia descartada para verificar que NO infla el conteo de fallas reales
+  // Agregar incidencia descartada para verificar que NO infla el conteo de fallas reales.
   await db.exec(`
     INSERT INTO incidencia_reporte VALUES
       (4, 2, 1, '2026-11-22 10:00:00-06', 'Falsa alarma', 'No era falla', 'Baja', 'Descartada');
@@ -299,7 +299,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
   assert.strictEqual(fallasGlobal.body.data.por_laboratorio[0].codigo, 'HER-01');
   assert.strictEqual(fallasGlobal.body.data.por_laboratorio[0].total_fallas, 3);
 
-  // Filtrado por fechas en noviembre: excluye la incidencia vieja de octubre en Heredia
+  // Filtrado por fechas en noviembre: excluye la incidencia vieja de octubre en Heredia.
   const fallasNov = await ejecutarFallas({
     id_sede: '1',
     id_laboratorio: '1',
@@ -312,7 +312,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
   assert.strictEqual(fallasNov.body.data.por_equipo[0].correctivos, 1);
   assert.strictEqual(fallasNov.body.data.por_equipo[0].incidencias, 1);
 
-  // Técnico asignado solo a Lab 1 no puede ver fallas de Lab 2
+  // Técnico asignado solo a Lab 1 no puede ver fallas de Lab 2.
   const fallasTecnico = await ejecutarFallas(
     { id_laboratorio: '2' },
     { idUsuario: 2, rol: 'Tecnico' }
@@ -321,17 +321,17 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
   assert.strictEqual(fallasTecnico.body.data.resumen.total_fallas, 0);
   assert.strictEqual(fallasTecnico.body.data.por_equipo.length, 0);
 
-  // Rango inválido rechazado con 400
+  // Rango inválido rechazado con 400.
   const fallasInvalido = await ejecutarFallas({
     fecha_desde: '2026-11-28',
     fecha_hasta: '2026-11-01',
   });
   assert.strictEqual(fallasInvalido.codigo, 400);
 
-  // Limpiar incidencia descartada antes de las aserciones existentes de filtrado
+  // Limpiar incidencia descartada antes de las aserciones existentes de filtrado.
   await db.exec(`DELETE FROM incidencia_reporte WHERE id_incidencia = 4;`);
 
-  // 3. Con filtros de sede, laboratorio y fechas: respeta filtros en las 3 hojas
+  // 3. Con filtros de sede, laboratorio y fechas: respeta filtros en las 3 hojas.
   const filtrado = await ejecutarExcel({
     id_sede: '1',
     id_laboratorio: '1',
@@ -354,7 +354,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
     'Falla nueva Heredia'
   );
 
-  // 4. Técnico restringido a Lab 1 no puede escapar su alcance pidiendo id_laboratorio=2
+  // 4. Técnico restringido a Lab 1 no puede escapar su alcance pidiendo id_laboratorio=2.
   const intentoAjeno = await ejecutarExcel(
     { id_laboratorio: '2' },
     { idUsuario: 2, rol: 'Tecnico' }
@@ -366,7 +366,7 @@ test('Exportación Excel y Fallas frecuentes: 4 hojas, filtros, RBAC y rendimien
   assert.strictEqual(libroAjeno.getWorksheet('Mantenimientos').actualRowCount - 1, 0);
   assert.strictEqual(libroAjeno.getWorksheet('Incidencias').actualRowCount - 1, 0);
 
-  // 5. Rendimiento RNF05 (< 5 s) con 1000 registros (300 equipos + 400 mantenimientos + 300 incidencias)
+  // 5. Rendimiento RNF05 (< 5 s) con 1000 registros (300 equipos + 400 mantenimientos + 300 incidencias).
   await db.exec(`
     TRUNCATE incidencia_reporte, bitacora_mantenimiento, equipo;
     INSERT INTO equipo
