@@ -1,28 +1,23 @@
 
--- ============================================================
 -- SISTEMA DE GESTIÓN DE INVENTARIO TECNOLÓGICO
--- Migración 001: Permisos mínimos de pes_runtime
--- ============================================================
+-- Migración 001: Permisos mínimos de pes_runtime.
 --
 -- Ejecutar como: neondb_owner
 -- Requiere:
---   - Rol pes_runtime creado previamente
---   - Rol pes_owner propietario de las tablas
---   - Permiso para SET ROLE pes_owner
---   - Tablas y secuencias previamente creadas
+-- - Rol pes_runtime creado previamente.
+-- - Rol pes_owner propietario de las tablas.
+-- - Permiso para SET ROLE pes_owner.
+-- - Tablas y secuencias previamente creadas.
 --
 -- No contiene credenciales ni datos de usuarios.
 -- No crea ni modifica registros del inventario.
--- ============================================================
 
 BEGIN;
 
--- Utilizar temporalmente el propietario de las tablas
+-- Utilizar temporalmente el propietario de las tablas.
 SET LOCAL ROLE pes_owner;
 
--- ============================================================
 -- 1. LECTURA DE TABLAS
--- ============================================================
 
 GRANT SELECT ON TABLE
     public.rol,
@@ -41,11 +36,9 @@ GRANT SELECT ON TABLE
     public.incidencia_reporte
 TO pes_runtime;
 
--- ============================================================
 -- 2. LECTURA LIMITADA DE USUARIOS
--- ============================================================
 
--- Retirar lectura general y permisos anteriores por columna
+-- Retirar lectura general y permisos anteriores por columna.
 REVOKE SELECT ON TABLE public.usuario
 FROM pes_runtime;
 
@@ -61,7 +54,7 @@ REVOKE SELECT (
 ON TABLE public.usuario
 FROM pes_runtime;
 
--- Conceder solo las columnas utilizadas por el backend
+-- Conceder solo las columnas utilizadas por el backend.
 GRANT SELECT (
     id_usuario,
     id_rol,
@@ -73,19 +66,15 @@ GRANT SELECT (
 ON TABLE public.usuario
 TO pes_runtime;
 
--- ============================================================
 -- 3. REGISTRO Y ACTUALIZACIÓN DE EQUIPOS
--- ============================================================
 
 GRANT INSERT, UPDATE
 ON TABLE public.equipo
 TO pes_runtime;
 
--- No se concede DELETE ni TRUNCATE
+-- No se concede DELETE ni TRUNCATE.
 
--- ============================================================
 -- 4. HISTORIALES AUTOMÁTICOS
--- ============================================================
 
 GRANT INSERT ON TABLE
     public.historial_cambio,
@@ -98,9 +87,7 @@ GRANT UPDATE (motivo)
 ON TABLE public.historial_estado
 TO pes_runtime;
 
--- ============================================================
 -- 5. MÓDULO DE MANTENIMIENTO
--- ============================================================
 
 GRANT INSERT
 ON TABLE public.bitacora_mantenimiento
@@ -114,9 +101,7 @@ GRANT UPDATE (
 ON TABLE public.bitacora_mantenimiento
 TO pes_runtime;
 
--- ============================================================
 -- 6. SECUENCIAS
--- ============================================================
 
 GRANT USAGE ON SEQUENCE
     public.equipo_id_equipo_seq,
@@ -128,10 +113,8 @@ TO pes_runtime;
 
 COMMIT;
 
--- ============================================================
 -- 7. ACCESO AL ESQUEMA Y BASE DE DATOS
--- Ejecutar nuevamente como neondb_owner
--- ============================================================
+-- Ejecutar nuevamente como neondb_owner.
 
 GRANT CONNECT ON DATABASE "intentoryNeon"
 TO pes_runtime;
@@ -145,6 +128,4 @@ REVOKE SELECT
 ON TABLE public.vw_inventario_general
 FROM pes_runtime;
 
--- ============================================================
 -- FIN DE LA MIGRACIÓN
--- ============================================================

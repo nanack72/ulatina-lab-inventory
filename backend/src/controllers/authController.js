@@ -250,7 +250,7 @@ const cambiarContrasena = async (req, res) => {
       });
     }
 
-    // Invalidar todos los JWT previos (incluido el anterior de esta sesión) y emitir uno nuevo
+    // Invalidar todos los JWT previos (incluido el anterior de esta sesión) y emitir uno nuevo.
     const tokenNuevo = process.env.JWT_SECRET
       ? firmarTokenSesion({
           id_usuario: req.usuario.idUsuario,

@@ -2,8 +2,8 @@ const sharp = require('sharp');
 
 const MAX_DIMENSION_DEFECTO = 1280;
 const CALIDAD_WEBP_DEFECTO = 78;
-const LIMITE_BYTES_COMPRIMIDOS = 2 * 1024 * 1024; // 2 MB máximo tras comprimir
-const LIMITE_PIXELES_ENTRADA = 40_000_000; // Protección contra bombas de descompresión
+const LIMITE_BYTES_COMPRIMIDOS = 2 * 1024 * 1024; // 2 MB máximo tras comprimir.
+const LIMITE_PIXELES_ENTRADA = 40_000_000; // Protección contra bombas de descompresión.
 
 /**
  * Revisa los primeros bytes (magic numbers) de un Buffer para validar

@@ -116,7 +116,7 @@
   padding: 8px;
   border: 1px solid var(--borde);
 }
-/* Selector de estado con el color de la insignia (mismo tono que el estado) */
+/* Selector de estado con el color de la insignia (mismo tono que el estado). */
 .mod-tabla select.mod-select-estado {
   padding: 6px 10px;
   border-radius: 999px;
@@ -485,7 +485,7 @@
   margin: 0;
 }
 
-/* Formularios de modal en bloques numerados */
+/* Formularios de modal en bloques numerados. */
 .mod-formulario-bloques {
   gap: 14px;
 }
@@ -542,7 +542,7 @@
   }
 }
 
-/* Panel de métricas de fallas frecuentes (RF26) */
+/* Panel de métricas de fallas frecuentes (RF26). */
 .mod-fallas-encabezado {
   display: flex;
   flex-wrap: wrap;

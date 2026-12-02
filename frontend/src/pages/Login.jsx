@@ -67,7 +67,7 @@ export default function Login({ onLogin }) {
   const [error, setError] = useState('');
   const [mensajeExitoLogin, setMensajeExitoLogin] = useState('');
 
-  // Estado del flujo de recuperación y restablecimiento por correo
+  // Estado del flujo de recuperación y restablecimiento por correo.
   const [tokenRecuperacion, setTokenRecuperacion] = useState(() => leerTokenDeUrl());
   const [modoModal, setModoModal] = useState(() => (leerTokenDeUrl() ? 'restablecer' : null));
   const [correoRecuperacion, setCorreoRecuperacion] = useState('');
@@ -105,7 +105,7 @@ export default function Login({ onLogin }) {
     window.history.replaceState({}, document.title, urlLimpia);
   }, []);
 
-  // Validar vigencia del token al abrir el enlace de recuperación
+  // Validar vigencia del token al abrir el enlace de recuperación.
   useEffect(() => {
     if (modoModal !== 'restablecer' || !tokenRecuperacion) return;
     const controlador = new AbortController();

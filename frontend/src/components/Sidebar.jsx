@@ -28,7 +28,7 @@ const opcionesAdministracion = [
   { id: 'configuracion', nombre: 'Configuración', Icono: Settings },
 ];
 
-// "Carlos Rodríguez" -> "CR"
+// "Carlos Rodríguez" -> "CR".
 function obtenerIniciales(nombre) {
   const letras = String(nombre ?? '')
     .trim()

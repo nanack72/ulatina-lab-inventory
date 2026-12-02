@@ -5,7 +5,7 @@ const { obtenerActividadReciente } = require('../controllers/dashboardController
 
 const { verificarToken } = require('../middlewares/authMiddleware');
 
-// Todas las rutas requieren sesión válida
+// Todas las rutas requieren sesión válida.
 router.use(verificarToken);
 
 // GET /api/dashboard/actividad

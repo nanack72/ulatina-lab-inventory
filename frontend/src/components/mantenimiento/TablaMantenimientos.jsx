@@ -5,7 +5,7 @@ import {
   formatearHoras,
   ESTADOS_MANTENIMIENTO,
 } from '../../utils/mantenimiento';
-// Color del selector según el estado del mantenimiento
+// Color del selector según el estado del mantenimiento.
 const TONO_ESTADO = {
   Completado: 'verde',
   'En Proceso': 'ambar',

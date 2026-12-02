@@ -41,7 +41,7 @@ export async function subirEvidenciaFotografica(datos, token) {
     headers: {
       Authorization: `Bearer ${token}`,
       // Omitimos Content-Type explícito para que el navegador establezca
-      // multipart/form-data junto con el delimitador (boundary) requerido por Multer
+      // multipart/form-data junto con el delimitador (boundary) requerido por Multer.
     },
     body: formData,
   });

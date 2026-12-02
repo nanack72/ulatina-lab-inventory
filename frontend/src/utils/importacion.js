@@ -6,7 +6,7 @@ const quitarAcentos = (texto) =>
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
 
-// Palabra clave del mensaje del servidor -> campo del formulario
+// Palabra clave del mensaje del servidor -> campo del formulario.
 const REGLAS_CAMPOS = [
   ['id_categoria', /categoria/],
   ['id_estado', /\bestado\b/],
@@ -35,7 +35,7 @@ export function camposConError(errores = []) {
   return campos;
 }
 
-// 'listo' | 'error' | 'modificado'
+// 'listo' | 'error' | 'modificado'.
 export function estadoFila(fila) {
   if (fila.modificado) return 'modificado';
   return fila.errores?.length > 0 ? 'error' : 'listo';
@@ -55,7 +55,7 @@ export function nombreCatalogo(lista, campoId, id) {
   return lista.find((elemento) => elemento[campoId] === id)?.nombre;
 }
 
-// Texto "del Excel" que sirve de pista para cada selector
+// Texto "del Excel" que sirve de pista para cada selector.
 export function pistaOriginal(originales = {}, campo) {
   if (campo === 'id_categoria') return originales.categoria || '';
   if (campo === 'id_estado') return originales.estado || '';

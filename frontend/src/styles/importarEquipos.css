@@ -1,7 +1,7 @@
-/* 
-   IMPORTACIÓN DE EQUIPOS (diálogo de 3 pasos)
-   Estructura: cabecera fija · cuerpo con scroll · pie fijo
-    */
+/*
+ * IMPORTACIÓN DE EQUIPOS (diálogo de 3 pasos)
+ * Estructura: cabecera fija · cuerpo con scroll · pie fijo.
+ */
 
 .imp-dialogo {
   width: min(1000px, calc(100% - 32px));
@@ -20,7 +20,7 @@
   flex-direction: column;
 }
 
-/* En la revisión la altura es fija para que no "salte" al cambiar de página */
+/* En la revisión la altura es fija para que no "salte" al cambiar de página. */
 .imp-dialogo[data-paso='revision'] {
   height: min(860px, calc(100dvh - 40px));
 }
@@ -41,7 +41,7 @@
   overscroll-behavior: contain;
 }
 
-/* ---------- Cabecera ---------- */
+/* CABECERA */
 
 .imp-cabecera {
   flex-shrink: 0;
@@ -75,7 +75,7 @@
   line-height: 1.5;
 }
 
-/* ---------- Indicador de pasos ---------- */
+/* INDICADOR DE PASOS */
 
 .imp-pasos {
   display: flex;
@@ -125,7 +125,7 @@
   color: var(--verde);
 }
 
-/* ---------- Cuerpo (único elemento con scroll) y pie ---------- */
+/* CUERPO (ÚNICO ELEMENTO CON SCROLL) Y PIE */
 
 .imp-cuerpo {
   flex: 1;
@@ -168,7 +168,7 @@
   color: #98600d;
 }
 
-/* ---------- Alertas y avisos ---------- */
+/* ALERTAS Y AVISOS */
 
 .imp-alerta {
   display: flex;
@@ -229,7 +229,7 @@
   line-height: 1.7;
 }
 
-/* Desplegables: flecha a la derecha que gira al abrir */
+/* Desplegables: flecha a la derecha que gira al abrir. */
 .imp-dialogo summary {
   list-style: none;
 }
@@ -248,7 +248,7 @@
   transform: rotate(180deg);
 }
 
-/* ---------- Paso 1: elegir archivo ---------- */
+/* PASO 1: ELEGIR ARCHIVO */
 
 .imp-carga {
   display: flex;
@@ -313,7 +313,7 @@
   margin-top: 4px;
 }
 
-/* ---------- Paso 2: revisión ---------- */
+/* PASO 2: REVISIÓN */
 
 .imp-resumen {
   display: flex;
@@ -570,7 +570,7 @@
   font-weight: 600;
 }
 
-/* Formularios de edición */
+/* Formularios de edición. */
 
 .imp-campos {
   display: grid;
@@ -631,7 +631,7 @@
   box-shadow: var(--sombra-foco);
 }
 
-/* ---------- Paginación ---------- */
+/* PAGINACIÓN */
 
 .imp-paginacion {
   display: flex;
@@ -677,7 +677,7 @@
   color: var(--blanco);
 }
 
-/* ---------- Paso 3: resultado ---------- */
+/* PASO 3: RESULTADO */
 
 .imp-resultado {
   padding: 12px 8px 4px;
@@ -750,7 +750,7 @@
   color: var(--peligro);
 }
 
-/* ---------- Accesibilidad ---------- */
+/* ACCESIBILIDAD */
 
 .imp-dialogo summary:focus-visible,
 .imp-dialogo input[type='checkbox']:focus-visible,
@@ -764,7 +764,7 @@
   cursor: not-allowed;
 }
 
-/* ---------- Responsive ---------- */
+/* RESPONSIVE */
 
 @media (max-width: 600px) {
   .imp-dialogo {

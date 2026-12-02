@@ -80,7 +80,7 @@ export default function BajaUsuario({ usuario, usuarios = [], token, onCerrar, o
       aria-labelledby="usu-baja-titulo"
       aria-describedby="usu-baja-descripcion"
       onClose={(evento) => {
-        // close se entrega de forma asíncrona. StrictMode puede haber reabierto
+        // Close se entrega de forma asíncrona. StrictMode puede haber reabierto
         // el diálogo tras la limpieza del efecto; ese cierre anterior se ignora.
         if (!evento.currentTarget.open) onCerrar();
       }}

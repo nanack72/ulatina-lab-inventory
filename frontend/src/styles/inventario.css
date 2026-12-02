@@ -1,6 +1,4 @@
-/* 
-  INVENTARIO
-    */
+/* INVENTARIO */
 
 /* 1. CONTENEDOR Y VARIABLES */
 
@@ -260,7 +258,7 @@
 
 .inv-tabla tbody tr td:first-child {
   padding-left: 15px;
-  /* Transparente para que la fila no se mueva al aparecer la línea */
+  /* Transparente para que la fila no se mueva al aparecer la línea. */
   border-left: 4px solid transparent;
   transition:
     background-color 0.2s ease,
@@ -271,7 +269,7 @@
   background: var(--verde-suave);
 }
 
-/* La línea verde solo aparece al pasar el mouse o al navegar con teclado */
+/* La línea verde solo aparece al pasar el mouse o al navegar con teclado. */
 .inv-tabla tbody tr:hover td:first-child,
 .inv-tabla tbody tr:focus-within td:first-child {
   border-left-color: var(--verde);
@@ -304,7 +302,7 @@
   font-size: 11px;
 }
 
-/* Nombre del equipo clicable */
+/* Nombre del equipo clicable. */
 
 .inv-equipo-enlace {
   display: inline;
@@ -332,7 +330,7 @@
   border-radius: 3px;
 }
 
-/* Sin resultados */
+/* Sin resultados. */
 
 .inv-tabla td.inv-tabla-vacia {
   padding: 40px 20px;
@@ -698,9 +696,7 @@
   }
 }
 
-/* 
-   FLECHA PARA VER DETALLE
-    */
+/* FLECHA PARA VER DETALLE */
 
 .inv-columna-detalle {
   width: 52px;

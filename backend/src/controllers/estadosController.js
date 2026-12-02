@@ -1,6 +1,6 @@
 const pool = require('../config/database');
 
-// Obtener todos los estados
+// Obtener todos los estados.
 const obtenerEstados = async (req, res) => {
   try {
     const resultado = await pool.query(`

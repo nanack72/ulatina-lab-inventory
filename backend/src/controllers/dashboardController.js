@@ -3,7 +3,7 @@ const pool = require('../config/database');
 const LIMITE_POR_DEFECTO = 8;
 const LIMITE_MAXIMO = 20;
 
-// Comprobar acceso global (mismo criterio que equipos)
+// Comprobar acceso global (mismo criterio que equipos).
 const tieneAccesoGlobal = (usuario) => {
   return usuario?.rol?.toLowerCase().trim() === 'superadministrador';
 };
@@ -12,9 +12,9 @@ const tieneAccesoGlobal = (usuario) => {
 // GET /api/dashboard/actividad?limite=8
 //
 // Une los últimos movimientos de tres fuentes:
-//  - historial_estado       -> registro / cambio de estado
-//  - historial_ubicacion    -> traslados
-//  - bitacora_mantenimiento -> mantenimientos
+// - historial_estado       -> registro / cambio de estado.
+// - historial_ubicacion    -> traslados.
+// - bitacora_mantenimiento -> mantenimientos.
 //
 // Solo incluye equipos a los que el usuario tiene acceso.
 
@@ -29,7 +29,7 @@ const obtenerActividadReciente = async (req, res) => {
       });
     }
 
-    // Validar el límite solicitado
+    // Validar el límite solicitado.
     let limite = LIMITE_POR_DEFECTO;
 
     if (req.query.limite !== undefined) {
