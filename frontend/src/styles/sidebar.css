@@ -1,6 +1,4 @@
-/* 
-   SIDEBAR
- */
+/* SIDEBAR */
 
 .sidebar {
   --sb-acento: var(--blanco);
@@ -26,9 +24,7 @@
   scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
 
-/* 
-   LOGO OFICIAL
- */
+/* LOGO OFICIAL */
 
 .sidebar-brand {
   position: relative;
@@ -60,9 +56,7 @@
   object-fit: contain;
 }
 
-/* 
-   NAVEGACIÓN
- */
+/* NAVEGACIÓN */
 
 .sidebar-navigation {
   display: flex;
@@ -94,7 +88,7 @@
   gap: 4px;
 }
 
-/* Administración: va abajo, encima de la tarjeta de usuario */
+/* Administración: va abajo, encima de la tarjeta de usuario. */
 
 .sidebar-admin {
   padding: 0 14px 20px;
@@ -154,7 +148,7 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
-/* Opción activa: barra lateral blanca + icono resaltado */
+/* Opción activa: barra lateral blanca + icono resaltado. */
 
 .sidebar-link-active,
 .sidebar-link-active:hover {
@@ -188,9 +182,7 @@
   outline-offset: 2px;
 }
 
-/* 
-   OPCIONES INFERIORES
- */
+/* OPCIONES INFERIORES */
 
 .sidebar-bottom {
   position: relative;
@@ -283,9 +275,7 @@
   background: rgba(255, 138, 138, 0.22);
 }
 
-/* 
-   MOVIMIENTO REDUCIDO
- */
+/* MOVIMIENTO REDUCIDO */
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar-link,
@@ -299,9 +289,7 @@
   }
 }
 
-/* 
-   RESPONSIVE
- */
+/* RESPONSIVE */
 
 @media (max-width: 900px) {
   .sidebar {
@@ -359,7 +347,7 @@
     min-height: 42px;
   }
 
-  /* En móvil la barra lateral no cabe: se usa un subrayado inferior */
+  /* En móvil la barra lateral no cabe: se usa un subrayado inferior. */
   .sidebar-link-active::before {
     top: auto;
     right: 12px;
@@ -384,9 +372,7 @@
   }
 }
 
-/* 
-   LAYOUT PRINCIPAL
- */
+/* LAYOUT PRINCIPAL */
 
 .main-layout {
   display: flex;

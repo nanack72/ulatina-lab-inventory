@@ -8,7 +8,7 @@ test('resumirInicio usa los totales reales de SQL aunque la lista reciente solo 
     { estado: 'Operativo', laboratorio: 'Lab 1' },
     { estado: 'En mantenimiento', laboratorio: 'Lab 1' },
   ];
-  // Simula que los 5 mantenimientos más recientes están completados, pero existen 12 abiertos históricos
+  // Simula que los 5 mantenimientos más recientes están completados, pero existen 12 abiertos históricos.
   const recientes = Array.from({ length: 5 }, (_, i) => ({
     id_bitacora: i + 1,
     tipo_mantenimiento: 'Preventivo',

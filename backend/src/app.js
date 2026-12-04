@@ -8,7 +8,7 @@ const pool = require('./config/database');
 const { validarEntorno } = require('./config/validarEntorno');
 const { rutaNoEncontrada, manejadorErrores } = require('./middlewares/erroresApi');
 
-// Importamos las rutas
+// Importamos las rutas.
 const sedesRoutes = require('./routes/sedesRoutes');
 const laboratoriosRoutes = require('./routes/laboratoriosRoutes');
 const categoriasRoutes = require('./routes/categoriasRoutes');
@@ -26,12 +26,12 @@ const importacionEquiposRoutes = require('./routes/importacionEquiposRoutes');
 const incidenciasRoutes = require('./routes/incidenciasRoutes');
 const iaRoutes = require('./routes/iaRoutes');
 
-// Importamos la tarea de limpieza de JWT
+// Importamos la tarea de limpieza de JWT.
 const { iniciarLimpiezaTokens } = require('../jobs/limpiezaTokens');
 
 const app = express();
 
-// Detrás de un proxy (Render, Nginx...) indicar cuántos saltos confiar: TRUST_PROXY=1
+// Detrás de un proxy (Render, Nginx...) indicar cuántos saltos confiar: TRUST_PROXY=1.
 if (process.env.TRUST_PROXY) {
   app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 }
@@ -53,7 +53,7 @@ const origenesPermitidos = (process.env.CORS_ORIGINS || 'http://localhost:5173')
 app.use(
   cors({
     origin(origen, callback) {
-      // Peticiones sin cabecera Origin (Postman, pruebas, servidor a servidor)
+      // Peticiones sin cabecera Origin (Postman, pruebas, servidor a servidor).
       if (!origen || origenesPermitidos.includes(origen)) {
         return callback(null, true);
       }
@@ -81,7 +81,7 @@ app.use(
 app.use('/api/importacion-equipos/confirmar', express.json({ limit: '2mb' }));
 app.use(express.json());
 
-// Rutas de la API
+// Rutas de la API.
 app.use('/api/sedes', sedesRoutes);
 app.use('/api/laboratorios', laboratoriosRoutes);
 app.use('/api/categorias', categoriasRoutes);
@@ -102,7 +102,7 @@ app.use('/api/ia', iaRoutes);
 
 // Las evidencias se sirven por la API con autenticación y acceso por laboratorio.
 
-// Verificar que Express funciona
+// Verificar que Express funciona.
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
@@ -110,7 +110,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Verificar la conexión con PostgreSQL
+// Verificar la conexión con PostgreSQL.
 app.get('/api/health/db', async (req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -161,7 +161,7 @@ const PORT = process.env.PORT || 3000;
 const servidor = app.listen(PORT, () => {
   console.log(`Servidor PES ejecutándose en http://localhost:${PORT}`);
 
-  // Iniciar la limpieza automática de tokens
+  // Iniciar la limpieza automática de tokens.
   iniciarLimpiezaTokens();
 });
 

@@ -308,7 +308,7 @@
   }
 }
 
-/* Controles de la galería completa */
+/* Controles de la galería completa. */
 .foto-pista {
   scrollbar-width: none;
 }
@@ -571,7 +571,7 @@
   }
 }
 
-/* Barra de selección siempre visible y botón de eliminar más claro */
+/* Barra de selección siempre visible y botón de eliminar más claro. */
 .foto-visor .foto-seleccion-barra {
   position: sticky;
   top: -18px;
@@ -626,7 +626,7 @@
   }
 }
 
-/* Galería "Todas las fotos": tarjetas con la imagen como protagonista */
+/* Galería "Todas las fotos": tarjetas con la imagen como protagonista. */
 .foto-visor .foto-mosaico {
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 14px;
@@ -771,7 +771,7 @@
   box-shadow: none;
 }
 
-/* Barra de selección */
+/* Barra de selección. */
 .foto-visor .foto-seleccion-barra {
   display: flex;
   align-items: center;
@@ -829,7 +829,7 @@
   }
 }
 
-/* Carrusel del detalle: controles discretos y pie ordenado */
+/* Carrusel del detalle: controles discretos y pie ordenado. */
 .foto-escenario {
   border-radius: 14px;
 }

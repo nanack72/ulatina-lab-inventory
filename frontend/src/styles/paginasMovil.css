@@ -1,16 +1,16 @@
-/* 
-   AJUSTES DE TELÉFONO COMUNES A TODAS LAS PÁGINAS
-   (formularios, diálogos, pestañas y controles táctiles)
-    */
+/*
+ * AJUSTES DE TELÉFONO COMUNES A TODAS LAS PÁGINAS
+ * (formularios, diálogos, pestañas y controles táctiles).
+ */
 
 @media (max-width: 700px) {
-  /* 16 px evita que iOS haga zoom al tocar un campo */
+  /* 16 px evita que iOS haga zoom al tocar un campo. */
   .main-page :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea),
   dialog :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea) {
     font-size: 16px;
   }
 
-  /* El texto del select no se parte en dos líneas */
+  /* El texto del select no se parte en dos líneas. */
   .main-page select,
   dialog select {
     display: flex;
@@ -18,7 +18,7 @@
     text-overflow: ellipsis;
   }
 
-  /* Controles cómodos al tacto */
+  /* Controles cómodos al tacto. */
   .main-page .btn:not(.btn-sm, .btn-icono),
   dialog .btn:not(.btn-sm, .btn-icono) {
     min-height: 44px;
@@ -43,14 +43,14 @@
     height: 20px;
   }
 
-  /* Formularios de página: una sola columna */
+  /* Formularios de página: una sola columna. */
   .main-page .registro-campos-grid,
   .main-page .campos-grid,
   .main-page .mod-campos {
     grid-template-columns: 1fr;
   }
 
-  /* Pestañas con scroll lateral, sin barra visible */
+  /* Pestañas con scroll lateral, sin barra visible. */
   .main-page .hg-pestanas,
   .main-page [class*='-pestanas'] {
     gap: 22px;
@@ -72,7 +72,7 @@
     scroll-snap-align: start;
   }
 
-  /* Diálogos: casi a pantalla completa, con las acciones siempre a mano */
+  /* Diálogos: casi a pantalla completa, con las acciones siempre a mano. */
   .mod-dialogo,
   .cfg-dialogo,
   .usu-dialogo {

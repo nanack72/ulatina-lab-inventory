@@ -54,5 +54,3 @@ Algunas pruebas de integración del backend requieren una API y credenciales de 
 ## Despliegue
 
 Compilá el frontend con `npm --prefix frontend run build` e iniciá Express con `npm --prefix backend start`. El frontend usa rutas relativas `/api`. En la rama de demo de Render, Express debe servir `frontend/dist`; en un despliegue separado, configurá el servidor web para dirigir `/api` al backend bajo el mismo dominio. El proxy de Vite corresponde al entorno local.
-
-Configurá los secretos en la plataforma de despliegue y usá una base de demo independiente. Para un despliegue institucional, prepará un rol de base con permisos limitados y verificá los accesos por laboratorio y la restauración de respaldos.

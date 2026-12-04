@@ -2,7 +2,7 @@ const ExcelJS = require('exceljs');
 const pool = require('../config/database');
 const { tieneAccesoGlobal } = require('../utils/alcanceUsuario');
 
-// Normalización consistente para comparar textos sin distinguir mayúsculas ni tildes
+// Normalización consistente para comparar textos sin distinguir mayúsculas ni tildes.
 const normalizarTexto = (texto) =>
   String(texto ?? '')
     .trim()
@@ -25,7 +25,7 @@ const esEstadoDanado = (estado) => {
   return /\bdanad[oa]s?\b/.test(n) && !/^(no|sin)\b/.test(n);
 };
 
-// Filtro SQL para limitar la consulta a las sedes y laboratorios asignados al usuario
+// Filtro SQL para limitar la consulta a las sedes y laboratorios asignados al usuario.
 const FILTRO_LABORATORIO_ASIGNADO = `
   EXISTS (
     SELECT 1
@@ -39,7 +39,7 @@ const FILTRO_LABORATORIO_ASIGNADO = `
   )
 `;
 
-// Únicamente el Superadministrador tiene vista global; los demás roles ven solo sus laboratorios asignados
+// Únicamente el Superadministrador tiene vista global; los demás roles ven solo sus laboratorios asignados.
 const alcanceUsuario = (usuario) => {
   if (tieneAccesoGlobal(usuario)) {
     return { condicion: 'TRUE', params: [] };
@@ -97,7 +97,7 @@ const parsearFiltrosExportacion = (query = {}) => {
   return { idSede, idLaboratorio, fechaDesde, fechaHasta };
 };
 
-// Consulta de inventario con su laboratorio, categoría y estado
+// Consulta de inventario con su laboratorio, categoría y estado.
 const consultarInventario = async (usuario, filtros = {}) => {
   const { condicion, params } = alcanceUsuario(usuario);
   const condiciones = [condicion];
@@ -141,7 +141,7 @@ const consultarInventario = async (usuario, filtros = {}) => {
   return resultado.rows;
 };
 
-// Consulta de intervenciones técnicas (bitácora de mantenimientos)
+// Consulta de intervenciones técnicas (bitácora de mantenimientos).
 const consultarMantenimientos = async (usuario, filtrosOIdLab = null) => {
   const filtros =
     typeof filtrosOIdLab === 'number'
@@ -204,7 +204,7 @@ const consultarMantenimientos = async (usuario, filtrosOIdLab = null) => {
   return resultado.rows;
 };
 
-// Consulta de reportes de incidencias técnicas
+// Consulta de reportes de incidencias técnicas.
 const consultarIncidencias = async (usuario, filtros = {}) => {
   const { condicion, params } = alcanceUsuario(usuario);
   const condiciones = [condicion];
@@ -261,7 +261,7 @@ const consultarIncidencias = async (usuario, filtros = {}) => {
 
 const UMBRAL_FALLA_RECURRENTE = 2;
 
-// Consulta de fallas frecuentes (correctivos + incidencias no descartadas) agrupadas por equipo y laboratorio (RF26 / RU10)
+// Consulta de fallas frecuentes (correctivos + incidencias no descartadas) agrupadas por equipo y laboratorio (RF26 / RU10).
 const consultarFallasFrecuentes = async (usuario, filtros = {}) => {
   const { condicion, params } = alcanceUsuario(usuario);
   const condicionesEquipo = [condicion];
@@ -478,7 +478,7 @@ const obtenerResumenGeneral = async (req, res) => {
 
     const porEstado = estadosRes.rows;
 
-    // Sumar por familia de estado sin falsos positivos (ej. "No operativo" != "Operativo")
+    // Sumar por familia de estado sin falsos positivos (ej. "No operativo" != "Operativo").
     const sumarEstado = (predicado) =>
       porEstado.filter((f) => predicado(f.estado)).reduce((acc, f) => acc + f.cantidad, 0);
 
@@ -646,7 +646,7 @@ const exportarExcel = async (req, res) => {
       };
     };
 
-    // Hoja 1: consolidado del inventario
+    // Hoja 1: consolidado del inventario.
     const hojaInv = libro.addWorksheet('Inventario');
     hojaInv.columns = [
       { header: 'Placa', key: 'placa_institucional', width: 22 },
@@ -664,7 +664,7 @@ const exportarExcel = async (req, res) => {
     hojaInv.addRows(inventario);
     estilarEncabezado(hojaInv);
 
-    // Hoja 2: historial de intervenciones técnicas
+    // Hoja 2: historial de intervenciones técnicas.
     const hojaMant = libro.addWorksheet('Mantenimientos');
     hojaMant.columns = [
       { header: 'Fecha', key: 'fecha_mantenimiento', width: 20 },
@@ -683,7 +683,7 @@ const exportarExcel = async (req, res) => {
     hojaMant.getColumn('fecha_mantenimiento').numFmt = 'yyyy-mm-dd hh:mm';
     estilarEncabezado(hojaMant);
 
-    // Hoja 3: registro de incidencias técnicas
+    // Hoja 3: registro de incidencias técnicas.
     const hojaInc = libro.addWorksheet('Incidencias');
     hojaInc.columns = [
       { header: 'Fecha', key: 'fecha_reporte', width: 20 },
@@ -701,7 +701,7 @@ const exportarExcel = async (req, res) => {
     hojaInc.getColumn('fecha_reporte').numFmt = 'yyyy-mm-dd hh:mm';
     estilarEncabezado(hojaInc);
 
-    // Hoja 4: métricas de fallas frecuentes por equipo (RF26 / RU10)
+    // Hoja 4: métricas de fallas frecuentes por equipo (RF26 / RU10).
     const hojaFallas = libro.addWorksheet('Fallas frecuentes');
     hojaFallas.columns = [
       { header: 'Sede', key: 'sede', width: 16 },

@@ -1,13 +1,13 @@
 const pool = require('../config/database');
 
-// Validar que el usuario tenga permiso sobre el laboratorio
+// Validar que el usuario tenga permiso sobre el laboratorio.
 const validarLaboratorioInventario = async (req, res, next) => {
   try {
     const idUsuario = Number(req.usuario?.idUsuario);
     const rol = req.usuario?.rol?.toLowerCase().trim();
     const idLaboratorio = req.body?.id_laboratorio;
 
-    // Verificar que el usuario esté autenticado
+    // Verificar que el usuario esté autenticado.
     if (!Number.isSafeInteger(idUsuario) || idUsuario <= 0) {
       return res.status(403).json({
         success: false,
@@ -15,7 +15,7 @@ const validarLaboratorioInventario = async (req, res, next) => {
       });
     }
 
-    // Validar el ID del laboratorio
+    // Validar el ID del laboratorio.
     if (
       !/^[1-9]\d*$/.test(String(idLaboratorio ?? '')) ||
       !Number.isSafeInteger(Number(idLaboratorio))
@@ -26,12 +26,12 @@ const validarLaboratorioInventario = async (req, res, next) => {
       });
     }
 
-    // Acceso global provisional para superadministrador
+    // Acceso global provisional para superadministrador.
     if (rol === 'superadministrador') {
       return next();
     }
 
-    // Comprobar las asignaciones de sede y laboratorio
+    // Comprobar las asignaciones de sede y laboratorio.
     const resultado = await pool.query(
       `SELECT 1
        FROM public.usuario_sede us

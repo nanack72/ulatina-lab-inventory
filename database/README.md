@@ -1,44 +1,23 @@
-
 # Seguridad de la base de datos
 
-## Cuenta de ejecución
+## Roles de PostgreSQL
 
-Se creó el rol `pes_runtime` para conectar el backend
-Express con PostgreSQL en Neon utilizando permisos limitados.
+En el entorno de desarrollo en Neon se utilizó `pes_owner` como rol propietario de las tablas y `pes_runtime` como cuenta de ejecución del backend. Esta separación permite que la aplicación opere con permisos limitados y que los cambios de estructura se realicen con una cuenta de administración.
 
-Las tablas pertenecen al rol `pes_owner`.
+Los roles de PostgreSQL se gestionan por separado de los perfiles de la aplicación. Una cuenta con perfil **Superadministrador** puede administrar el sistema web desde la interfaz.
 
-## Permisos configurados
+## Permisos de ejecución
 
-- SELECT sobre las tablas necesarias para la aplicación.
-- SELECT por columnas sobre `public.usuario`.
-- INSERT y UPDATE sobre `public.equipo`.
-- INSERT sobre los historiales de cambio, estado y ubicación.
-- UPDATE de la columna `motivo` en `historial_estado`.
-- INSERT y UPDATE por columnas en `bitacora_mantenimiento`.
-- USAGE sobre las secuencias necesarias.
+El rol de ejecución debe recibir los permisos que necesita la versión instalada para consultar y modificar los registros autorizados, usar las secuencias correspondientes y ejecutar las funciones requeridas. En el repositorio, `database/migrations` conserva el historial de cambios de estructura y permisos.
 
-No se concedieron permisos DELETE ni TRUNCATE.
+En una instalación nueva, restaure `01-esquema.sql` y configure los permisos del rol de ejecución en la base de destino. El esquema de entrega contiene la estructura y se exportó sin propietarios ni permisos. Las instrucciones de restauración están en el `README.md` de `02-base-de-datos`.
 
-La cuenta no tiene acceso SELECT a `vw_inventario_general`.
+## Controles de la aplicación
 
-## Pruebas realizadas
+El backend autentica las solicitudes mediante JWT y aplica controles según el rol y el alcance de acceso del usuario. El sistema incorpora la revocación del token al cerrar sesión y la invalidación de sesiones anteriores al cambiar o restablecer la contraseña.
 
-- Conexión a PostgreSQL con `pes_runtime`.
-- Consulta de equipos.
-- Registro temporal de equipos.
-- Generación automática de historiales.
-- Actualización temporal de equipos.
-- Registro y actualización de mantenimientos.
-- Actualización del motivo del historial de estados.
-- Reversión de operaciones mediante ROLLBACK.
-- Inicio de sesión desde React.
-- Consulta de inventario con autenticación JWT.
-- Restricción de equipos según laboratorio autorizado.
+## Verificación y entrega
 
-## Pendientes
+Durante el desarrollo se verificaron la conexión a PostgreSQL, el inicio de sesión, la consulta y actualización de equipos, la generación de historiales y la restricción de acceso al inventario por laboratorio. También se comprobó la restauración del esquema de entrega en PostgreSQL 18 con datos ficticios.
 
-- Revisar los permisos del módulo de mantenimiento por laboratorio.
-- Implementar revocación de JWT al cerrar sesión.
-- Completar las correcciones de seguridad identificadas en la revisión.
-- Preparar una migración SQL reproducible y verificada.
+Antes de habilitar un entorno institucional, verifique los permisos del rol de ejecución y el alcance de las cuentas de usuario en esa instalación. Use `02-datos-demostracion.sql` únicamente en una base de pruebas separada.

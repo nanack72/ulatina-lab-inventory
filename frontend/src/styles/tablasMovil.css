@@ -1,9 +1,9 @@
-/* 
-   TABLAS EN TELÉFONO
-   Debajo de 700 px cada fila se muestra como una tarjeta y
-   el nombre de la columna aparece sobre cada dato
-   (data-label lo agrega useTablasEnTarjetas).
-    */
+/*
+ * TABLAS EN TELÉFONO
+ * Debajo de 700 px cada fila se muestra como una tarjeta y
+ * el nombre de la columna aparece sobre cada dato
+ * (data-label lo agrega useTablasEnTarjetas).
+ */
 
 @media (max-width: 700px) {
   .main-page .inv-tabla-contenedor,
@@ -70,8 +70,10 @@
     border-left: 0;
   }
 
-  /* Datos cortos van de a dos; el título de la tarjeta, los textos largos,
-     los selectores y los botones ocupan todo el ancho. */
+  /*
+   * Datos cortos van de a dos; el título de la tarjeta, los textos largos,
+   * los selectores y los botones ocupan todo el ancho.
+   */
   .main-page .inv-tabla td:first-child,
   .main-page .inv-tabla td:nth-child(2),
   .main-page .inv-tabla td:last-child,
@@ -81,7 +83,7 @@
     grid-column: 1 / -1;
   }
 
-  /* La cuadrícula de dos columnas deja huecos en la línea superior */
+  /* La cuadrícula de dos columnas deja huecos en la línea superior. */
   .main-page
     .inv-tabla
     td:nth-child(n + 3):not(:last-child):not(:has(select, button, p, .insignia)) {
@@ -98,7 +100,7 @@
     text-transform: uppercase;
   }
 
-  /* Celdas sin encabezado (flecha de detalle) y filas vacías */
+  /* Celdas sin encabezado (flecha de detalle) y filas vacías. */
   .main-page .inv-tabla td:not([data-label])::before,
   .main-page .inv-tabla td[data-label='']::before,
   .main-page .ini-tabla td:not([data-label])::before,
@@ -106,7 +108,7 @@
     content: none;
   }
 
-  /* El nombre del equipo ya abre el detalle; la flecha sobra en tarjeta */
+  /* El nombre del equipo ya abre el detalle; la flecha sobra en tarjeta. */
   .main-page .inv-tabla td.inv-columna-detalle {
     display: none;
   }
@@ -146,13 +148,13 @@
     justify-content: flex-start;
   }
 
-  /* Botones de acción cómodos al tacto */
+  /* Botones de acción cómodos al tacto. */
   .main-page .inv-tabla td .btn,
   .main-page .inv-tabla td .inv-boton-detalle {
     min-height: 40px;
   }
 
-  /* Resumen en dos columnas en vez de una tarjeta alta por dato */
+  /* Resumen en dos columnas en vez de una tarjeta alta por dato. */
   .main-page .mod-indicadores {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -169,8 +171,10 @@
     grid-column: 1 / -1;
   }
 
-  /* En pantallas táctiles Safari puede conservar :hover tras tocar un selector.
-     El color debe ser uniforme, incluidas las zonas vacías de la cuadrícula. */
+  /*
+   * En pantallas táctiles Safari puede conservar :hover tras tocar un selector.
+   * El color debe ser uniforme, incluidas las zonas vacías de la cuadrícula.
+   */
   .main-page .inv-tabla tbody tr:hover td {
     background: transparent;
   }

@@ -108,10 +108,10 @@ export async function descargarReporteExcel(token, filtros = {}) {
     throw new Error(errorJson?.message || 'No fue posible generar el reporte consolidado en Excel');
   }
 
-  // Se obtiene el stream binario como Blob para evitar corrupción de codificación
+  // Se obtiene el stream binario como Blob para evitar corrupción de codificación.
   const blob = await respuesta.blob();
 
-  // Resolver nombre de archivo sugerido por la cabecera o asignar predeterminado
+  // Resolver nombre de archivo sugerido por la cabecera o asignar predeterminado.
   const disposicion = respuesta.headers.get('content-disposition');
   let nombreArchivo = 'reporte_inventario_ulatina.xlsx';
   if (disposicion && disposicion.includes('filename=')) {
@@ -128,7 +128,7 @@ export async function descargarReporteExcel(token, filtros = {}) {
   document.body.appendChild(enlace);
   enlace.click();
 
-  // Limpieza del objeto temporal en memoria
+  // Limpieza del objeto temporal en memoria.
   setTimeout(() => {
     document.body.removeChild(enlace);
     window.URL.revokeObjectURL(urlDescarga);

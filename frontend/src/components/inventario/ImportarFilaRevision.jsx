@@ -10,7 +10,7 @@ const ESTADOS = {
   modificado: { texto: 'Cambios sin validar', Icono: RefreshCw },
 };
 
-// Campos de texto que se muestran aparte, dentro de "Más datos"
+// Campos de texto que se muestran aparte, dentro de "Más datos".
 const CAMPOS_TEXTO = [
   { campo: 'nombre', etiqueta: 'Nombre del equipo *', max: 150 },
   { campo: 'placa_institucional', etiqueta: 'Placa institucional', max: 100 },
@@ -38,7 +38,7 @@ export default function ImportarFilaRevision({
   onQuitarImagen,
   onCambiarAdjuntos,
 }) {
-  const [panel, setPanel] = useState(null); // 'fotos' | 'datos' | null
+  const [panel, setPanel] = useState(null); // 'fotos' | 'datos' | null.
 
   const estado = estadoFila(fila);
   const { texto: textoEstado, Icono } = ESTADOS[estado];
@@ -55,7 +55,7 @@ export default function ImportarFilaRevision({
 
   const alternar = (nombre) => setPanel((actual) => (actual === nombre ? null : nombre));
 
-  // Selectores principales: siempre visibles porque son lo que más se corrige
+  // Selectores principales: siempre visibles porque son lo que más se corrige.
   const selectores = [
     {
       campo: 'id_categoria',
@@ -86,7 +86,7 @@ export default function ImportarFilaRevision({
     },
   ];
 
-  // Campos de texto con error se muestran de inmediato, sin abrir "Más datos"
+  // Campos de texto con error se muestran de inmediato, sin abrir "Más datos".
   const textosConError = CAMPOS_TEXTO.filter(({ campo }) => conError.has(campo));
   const textosOcultos = CAMPOS_TEXTO.filter(({ campo }) => !conError.has(campo));
 

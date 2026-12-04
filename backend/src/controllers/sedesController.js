@@ -1,6 +1,6 @@
 const pool = require('../config/database');
 
-// Obtener todas las sedes
+// Obtener todas las sedes.
 const obtenerSedes = async (req, res) => {
   try {
     const resultado = await pool.query(

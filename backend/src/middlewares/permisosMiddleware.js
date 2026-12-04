@@ -10,7 +10,7 @@ const pool = require('../config/database');
  */
 const permitirRoles = (...rolesPermitidos) => {
   return (req, res, next) => {
-    // Verificar que el usuario esté autenticado
+    // Verificar que el usuario esté autenticado.
     if (!req.usuario) {
       return res.status(401).json({
         success: false,
@@ -22,7 +22,7 @@ const permitirRoles = (...rolesPermitidos) => {
 
     const rolesNormalizados = rolesPermitidos.map((rol) => String(rol).toLowerCase().trim());
 
-    // Comprobar si el usuario posee un rol autorizado
+    // Comprobar si el usuario posee un rol autorizado.
     if (!rolUsuario || !rolesNormalizados.includes(String(rolUsuario).toLowerCase().trim())) {
       return res.status(403).json({
         success: false,
@@ -41,7 +41,7 @@ const permitirRoles = (...rolesPermitidos) => {
  * Los demás usuarios deben estar asignados a la sede.
  */
 const validarSedeAsignada = async (req, res, next) => {
-  // No continuar si falta la sesión autenticada
+  // No continuar si falta la sesión autenticada.
   if (!req.usuario) {
     return res.status(401).json({
       success: false,
@@ -56,12 +56,12 @@ const validarSedeAsignada = async (req, res, next) => {
       .toLowerCase()
       .trim();
 
-    // Únicamente el Superadministrador tiene acceso global
+    // Únicamente el Superadministrador tiene acceso global.
     if (rolUsuario === 'superadministrador') {
       return next();
     }
 
-    // Obtener la sede desde params, body o query
+    // Obtener la sede desde params, body o query.
     const idSede =
       req.params.idSede || req.params.id_sede || req.body?.id_sede || req.query.id_sede;
 
@@ -72,7 +72,7 @@ const validarSedeAsignada = async (req, res, next) => {
       });
     }
 
-    // Verificar asignación del usuario a la sede
+    // Verificar asignación del usuario a la sede.
     const consulta = `
             SELECT id_sede
             FROM public.usuario_sede
@@ -92,7 +92,7 @@ const validarSedeAsignada = async (req, res, next) => {
 
     return next();
   } catch (error) {
-    // Registrar detalles únicamente en el servidor
+    // Registrar detalles únicamente en el servidor.
     console.error('Error al validar la sede del usuario:', error);
 
     return res.status(500).json({
@@ -124,12 +124,12 @@ const validarLaboratorioAsignado = async (req, res, next) => {
       .toLowerCase()
       .trim();
 
-    // Únicamente el Superadministrador tiene acceso global
+    // Únicamente el Superadministrador tiene acceso global.
     if (rolUsuario === 'superadministrador') {
       return next();
     }
 
-    // Obtener el laboratorio desde params, body o query
+    // Obtener el laboratorio desde params, body o query.
     const idLaboratorio =
       req.params.idLaboratorio ||
       req.params.id_laboratorio ||
@@ -143,7 +143,7 @@ const validarLaboratorioAsignado = async (req, res, next) => {
       });
     }
 
-    // Verificar laboratorio asignado a través de la sede
+    // Verificar laboratorio asignado a través de la sede.
     const consulta = `
             SELECT ul.id_laboratorio
             FROM public.usuario_laboratorio ul
@@ -166,7 +166,7 @@ const validarLaboratorioAsignado = async (req, res, next) => {
 
     return next();
   } catch (error) {
-    // Nunca exponer detalles internos de PostgreSQL al cliente
+    // Nunca exponer detalles internos de PostgreSQL al cliente.
     console.error('Error al validar el laboratorio del usuario:', error);
 
     return res.status(500).json({

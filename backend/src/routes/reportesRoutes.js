@@ -12,7 +12,7 @@ const { verificarToken } = require('../middlewares/authMiddleware');
 const { permitirRoles, validarLaboratorioAsignado } = require('../middlewares/permisosMiddleware');
 
 /**
- * Módulo de reportería analítica (Semana 9)
+ * Módulo de reportería analítica (Semana 9).
  *
  * Todas las rutas requieren JWT válido y uno de los roles permitidos.
  * Únicamente el Superadministrador posee vista global; todos los demás roles
