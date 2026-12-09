@@ -37,7 +37,14 @@
   },
   "overrides": {
     "exceljs": {
-      "uuid": "11.1.1"
+      "uuid": "11.1.1",
+      "unzipper": "0.12.4"
+    },
+    "eslint": {
+      "minimatch": "11.0.12",
+      "@eslint/config-array": {
+        "minimatch": "11.0.12"
+      }
     }
   },
   "devDependencies": {
