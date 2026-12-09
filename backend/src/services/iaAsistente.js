@@ -231,11 +231,8 @@ async function llamarApi({ env, fetchFn, cuerpo, modelo }) {
     throw fallo('El asistente no respondió a tiempo. Intente de nuevo.', 504);
   }
   if (!respuesta.ok) {
-    console.error(
-        'Asistente IA: la API respondió',
-        respuesta.status,
-        await respuesta.text()
-    );    if ([400, 401, 403, 404].includes(respuesta.status)) {
+    console.error('Asistente IA: la API respondió', respuesta.status);
+    if ([400, 401, 403, 404].includes(respuesta.status)) {
       throw fallo('El asistente no está configurado correctamente. Avise al administrador.', 503);
     }
     if ([429, 503, 529].includes(respuesta.status)) {
