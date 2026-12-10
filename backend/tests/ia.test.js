@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  HERRAMIENTAS,
   consultarAsistente,
   ejecutarHerramienta,
   iaConfigurada,
@@ -212,4 +213,29 @@ test('los errores de la API no exponen detalles internos', async () => {
       (error) => error.status === esperado && !/secreto|sk-/.test(error.message)
     );
   }
+});
+
+
+test('la guía de uso se incluye sin habilitar herramientas de escritura', async () => {
+  const db = crearDb();
+  const respuesta = await consultarAsistente({
+    pregunta: '¿Cuáles son los pasos para registrar un equipo?',
+    usuario,
+    db,
+    env: { GEMINI_API_KEY: 'k' },
+    fetchFn: async (_url, opciones) => {
+      const cuerpo = JSON.parse(opciones.body);
+      const instrucciones = cuerpo.systemInstruction.parts[0].text;
+      assert.match(instrucciones, /Registrar equipo/);
+      assert.match(instrucciones, /Guardar equipo/);
+      assert.match(instrucciones, /La orientación no concede permisos/);
+      assert.match(instrucciones, /no puedes crear, modificar ni eliminar nada/);
+      assert.deepEqual(HERRAMIENTAS.map((h) => h.name), [
+        'buscar_equipos', 'resumen_inventario', 'listar_mantenimientos',
+      ]);
+      return respuestaApi({ content: [{ type: 'text', text: 'Ingrese a Inventario.' }] });
+    },
+  });
+  assert.deepEqual(respuesta.herramientas, []);
+  assert.equal(db.consultas.length, 1);
 });

@@ -71,3 +71,26 @@ test('rutas inexistentes y errores internos responden JSON sin detalles', async 
   assert.equal(cuerpo.success, false);
   assert.ok(!JSON.stringify(cuerpo).includes('secreto'));
 });
+
+
+test('las rutas del asistente rechazan solicitudes sin autenticación', async (t) => {
+  process.env.DATABASE_URL = process.env.DATABASE_URL || base.DATABASE_URL;
+  process.env.JWT_SECRET = process.env.JWT_SECRET || base.JWT_SECRET;
+  const http = require('node:http');
+  const express = require('express');
+  const app = express();
+  app.use(express.json());
+  app.use('/api/ia', require('../src/routes/iaRoutes'));
+  const servidor = http.createServer(app);
+  await new Promise((resolve) => servidor.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve) => servidor.close(resolve)));
+  const url = `http://127.0.0.1:${servidor.address().port}/api/ia`;
+  const estado = await fetch(`${url}/estado`);
+  assert.equal(estado.status, 401);
+  const consulta = await fetch(`${url}/consultar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pregunta: '¿Cuántos equipos hay?' }),
+  });
+  assert.equal(consulta.status, 401);
+});

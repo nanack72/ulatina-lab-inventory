@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { fuentesConsultadas, historialParaEnviar } from '../src/utils/asistente.js';
+import { ajustarAlturaPregunta, fuentesConsultadas, historialParaEnviar } from '../src/utils/asistente.js';
 import { asistenteDisponible, consultarAsistente } from '../src/services/iaService.js';
 
 test('fuentesConsultadas traduce las herramientas sin repetir y descarta las desconocidas', () => {
@@ -65,4 +65,32 @@ test('el servicio muestra el mensaje del servidor cuando falla', async () => {
   } finally {
     globalThis.fetch = original;
   }
+});
+
+
+test('el campo crece hasta cinco líneas, luego desplaza y vuelve a encogerse', () => {
+  const campo = { style: {}, scrollHeight: 42 };
+  const estilo = () => ({
+    lineHeight: '19.6px', minHeight: '44px', paddingTop: '11px',
+    paddingBottom: '11px', borderTopWidth: '1px', borderBottomWidth: '1px',
+  });
+  ajustarAlturaPregunta(campo, estilo);
+  assert.equal(campo.style.height, '44px');
+  assert.equal(campo.style.overflowY, 'hidden');
+  campo.scrollHeight = 81;
+  ajustarAlturaPregunta(campo, estilo);
+  assert.equal(campo.style.height, '83px');
+  assert.equal(campo.style.overflowY, 'hidden');
+  campo.scrollHeight = 120;
+  ajustarAlturaPregunta(campo, estilo);
+  assert.equal(campo.style.height, '122px');
+  assert.equal(campo.style.overflowY, 'hidden');
+  campo.scrollHeight = 140;
+  ajustarAlturaPregunta(campo, estilo);
+  assert.equal(campo.style.height, '122px');
+  assert.equal(campo.style.overflowY, 'auto');
+  campo.scrollHeight = 42;
+  ajustarAlturaPregunta(campo, estilo);
+  assert.equal(campo.style.height, '44px');
+  assert.equal(campo.style.overflowY, 'hidden');
 });

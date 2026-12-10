@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Send, Sparkles } from 'lucide-react';
 import Notificacion from '../comunes/Notificacion';
-import { SUGERENCIAS_ASISTENTE } from '../../utils/asistente';
+import { SUGERENCIAS_ASISTENTE, ajustarAlturaPregunta } from '../../utils/asistente';
 import {
   MensajeAsistente,
   MensajeUsuario,
@@ -28,6 +28,22 @@ export default function ChatAsistente({ asistente, visible }) {
     else finRef.current?.scrollIntoView?.({ block: 'end' });
   }, [mensajes, enviando, visible]);
 
+  // Ajustar al escribir, pegar, enviar, reabrir y cambiar el ancho del panel.
+  useLayoutEffect(() => {
+    const campo = campoRef.current;
+    if (!visible || !campo) return undefined;
+    const ajustar = () => ajustarAlturaPregunta(campo);
+    ajustar();
+    let ancho = campo.offsetWidth;
+    const observador = new ResizeObserver(() => {
+      if (campo.offsetWidth === ancho) return;
+      ajustar();
+      ancho = campo.offsetWidth;
+    });
+    observador.observe(campo);
+    return () => observador.disconnect();
+  }, [pregunta, visible]);
+
   // El cursor vuelve al campo al abrir el chat y después de cada respuesta.
   useEffect(() => {
     if (visible && disponible && !enviando) campoRef.current?.focus({ preventScroll: true });
@@ -51,7 +67,7 @@ export default function ChatAsistente({ asistente, visible }) {
                 <p>
                   {disponible === false
                     ? 'Aún no está configurado. Avise al administrador del sistema.'
-                    : '¿Qué desea consultar? Solo veo sus sedes y laboratorios, y no puedo modificar nada.'}
+                    : 'Puedo consultar sus sedes y laboratorios y explicar cómo usar el sistema. No puedo modificar datos.'}
                 </p>
               </div>
             </div>
