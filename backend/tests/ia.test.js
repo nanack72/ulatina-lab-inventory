@@ -143,7 +143,7 @@ test('consultarAsistente ejecuta herramientas y devuelve el texto final', async 
   });
   assert.equal(r.respuesta, 'Hay 3 equipos en Heredia.');
   assert.deepEqual(r.herramientas, ['buscar_equipos']);
-  assert.equal(llamadas[0].url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent');
+  assert.equal(llamadas[0].url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
   assert.equal(llamadas[0].cabeceras['x-goog-api-key'], 'sk-ant-x');
   assert.match(llamadas[0].cuerpo.systemInstruction.parts[0].text, /Sedes: Heredia/);
   const segunda = llamadas[1].cuerpo.contents.at(-1);

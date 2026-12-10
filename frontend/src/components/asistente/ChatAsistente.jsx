@@ -112,7 +112,7 @@ export default function ChatAsistente({ asistente, visible }) {
           enviar(pregunta);
         }}
       >
-        <label className="inv-sr-only" htmlFor="asi-pregunta">
+        <label className="asi-sr-only" htmlFor="asi-pregunta">
           Escriba su pregunta
         </label>
         <textarea

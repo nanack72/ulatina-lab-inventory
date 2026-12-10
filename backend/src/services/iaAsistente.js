@@ -2,7 +2,7 @@ const { consultarPaginaInventario } = require('./inventarioPaginado');
 const { listarMantenimientos } = require('./mantenimientosListado');
 
 const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const MODELO_PREDETERMINADO = 'gemini-2.5-flash-lite';
+const MODELO_PREDETERMINADO = 'gemini-3.5-flash-lite';
 const MAX_PREGUNTA = 500;
 const MAX_TURNOS_HISTORIAL = 10;
 const MAX_RONDAS_HERRAMIENTAS = 5;

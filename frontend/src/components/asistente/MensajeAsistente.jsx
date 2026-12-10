@@ -39,7 +39,7 @@ export function MensajeAsistente({ mensaje }) {
 export function MensajeUsuario({ mensaje }) {
   return (
     <article className="asi-fila asi-fila--usuario">
-      <span className="inv-sr-only">Usted:</span>
+      <span className="asi-sr-only">Usted:</span>
       <div className="asi-burbuja">{mensaje.content}</div>
     </article>
   );

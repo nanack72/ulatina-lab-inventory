@@ -94,3 +94,14 @@ test('el campo crece hasta cinco líneas, luego desplaza y vuelve a encogerse', 
   assert.equal(campo.style.height, '44px');
   assert.equal(campo.style.overflowY, 'hidden');
 });
+
+test('el asistente no depende de clases definidas en otras hojas de estilo para ocultar textos', async () => {
+  const { readFileSync } = await import('node:fs');
+  const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8');
+  const css = leer('../src/styles/asistente.css');
+  assert.match(css, /\.asi-sr-only\s*\{/);
+  for (const archivo of ['ChatAsistente', 'MensajeAsistente']) {
+    const codigo = leer(`../src/components/asistente/${archivo}.jsx`);
+    assert.ok(!codigo.includes('inv-sr-only'), `${archivo} usa una clase de inventario.css`);
+  }
+});
