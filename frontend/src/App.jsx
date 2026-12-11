@@ -1,8 +1,13 @@
 import Notificacion from './components/comunes/Notificacion';
-import { useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 
 import Login from './pages/Login';
-import MainLayout from './layouts/MainLayout';
+import PantallaCarga from './components/comunes/PantallaCarga';
+
+// El sistema se descarga después del login, para que la pantalla de inicio de sesión abra más rápido.
+const cargarSistema = () => import('./layouts/MainLayout');
+const cargarInicio = () => import('./pages/Inicio');
+const MainLayout = lazy(cargarSistema);
 
 import { cerrarSesion as cerrarSesionAPI } from './services/authService';
 
@@ -59,6 +64,21 @@ export default function App() {
     }
   };
 
+  // Adelantar la descarga del sistema mientras la persona escribe sus credenciales.
+  useEffect(() => {
+    if (sesion) return undefined;
+    const adelantar = () => {
+      cargarSistema();
+      cargarInicio();
+    };
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(adelantar);
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(adelantar, 1500);
+    return () => clearTimeout(id);
+  }, [sesion]);
+
   // Mostrar login cuando no hay sesión.
   if (!sesion) {
     return <Login onLogin={manejarLogin} />;
@@ -69,12 +89,14 @@ export default function App() {
     <>
       {errorLogout && <Notificacion tipo="error">{errorLogout}</Notificacion>}
 
-      <MainLayout
-        usuario={sesion.usuario}
-        token={sesion.token}
-        cerrarSesion={cerrarSesion}
-        onTokenActualizado={actualizarToken}
-      />
+      <Suspense fallback={<PantallaCarga />}>
+        <MainLayout
+          usuario={sesion.usuario}
+          token={sesion.token}
+          cerrarSesion={cerrarSesion}
+          onTokenActualizado={actualizarToken}
+        />
+      </Suspense>
     </>
   );
 }
