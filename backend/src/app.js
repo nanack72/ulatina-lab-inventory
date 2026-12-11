@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const path = require('node:path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -38,6 +39,12 @@ if (process.env.TRUST_PROXY) {
 
 app.use(
   helmet({
+    // Las vistas previas y las fotos privadas usan URLs blob creadas por la app.
+    contentSecurityPolicy: {
+      directives: {
+        imgSrc: ["'self'", 'data:', 'blob:'],
+      },
+    },
     // El frontend (otro origen) consume la API y las evidencias por fetch.
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
@@ -128,6 +135,14 @@ app.get('/api/health/db', async (req, res) => {
       message: 'No se pudo conectar con PostgreSQL',
     });
   }
+});
+
+// Servir el frontend compilado sin interceptar las rutas de la API.
+const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+const servirFrontend = express.static(frontendDist);
+app.use((req, res, next) => {
+  if (/^\/api(?:\/|$)/i.test(req.path)) return next();
+  return servirFrontend(req, res, next);
 });
 
 // Los errores de lectura del cuerpo también deben devolver JSON a la interfaz.
