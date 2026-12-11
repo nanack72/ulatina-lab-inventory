@@ -1,28 +1,32 @@
 import Notificacion from '../components/comunes/Notificacion';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 
 import Sidebar from '../components/Sidebar';
 import NavegacionMovil from '../components/NavegacionMovil';
 import '../styles/navegacionMovil.css';
 import { useTablasEnTarjetas } from '../hooks/useTablasEnTarjetas';
-import Inicio from '../pages/Inicio';
-import Inventario from '../pages/Inventario';
-import EquipoDetalle from '../pages/EquipoDetalle';
-import RegistrarEquipo from '../pages/RegistrarEquipo';
-import EditarEquipo from '../pages/EditarEquipo';
-import TrasladarEquipo from '../pages/TrasladarEquipo';
-import CambiarEstadoEquipo from '../pages/CambiarEstadoEquipo';
-import Historial from '../pages/Historial';
-import MiPerfil from '../pages/MiPerfil';
-import Configuracion from '../pages/Configuracion';
-import Usuarios from '../pages/Usuarios';
-import Reportes from '../pages/Reportes';
-import Mantenimiento from '../pages/Mantenimiento';
-import Incidencias from '../pages/Incidencias';
 import AsistenteFlotante from '../components/asistente/AsistenteFlotante';
 import { puedeVerReportes } from '../utils/permisosUI';
+import PantallaCarga from '../components/comunes/PantallaCarga';
 
-// Van al final para que las reglas de teléfono pesen más que las de cada página.
+// PÁGINAS
+// Cada una se descarga la primera vez que se visita.
+const Inicio = lazy(() => import('../pages/Inicio'));
+const Inventario = lazy(() => import('../pages/Inventario'));
+const EquipoDetalle = lazy(() => import('../pages/EquipoDetalle'));
+const RegistrarEquipo = lazy(() => import('../pages/RegistrarEquipo'));
+const EditarEquipo = lazy(() => import('../pages/EditarEquipo'));
+const TrasladarEquipo = lazy(() => import('../pages/TrasladarEquipo'));
+const CambiarEstadoEquipo = lazy(() => import('../pages/CambiarEstadoEquipo'));
+const Historial = lazy(() => import('../pages/Historial'));
+const MiPerfil = lazy(() => import('../pages/MiPerfil'));
+const Configuracion = lazy(() => import('../pages/Configuracion'));
+const Usuarios = lazy(() => import('../pages/Usuarios'));
+const Reportes = lazy(() => import('../pages/Reportes'));
+const Mantenimiento = lazy(() => import('../pages/Mantenimiento'));
+const Incidencias = lazy(() => import('../pages/Incidencias'));
+
+// El orden de todos los estilos se define en src/estilos.js; estas reglas de teléfono van al final.
 import '../styles/tablasMovil.css';
 import '../styles/paginasMovil.css';
 
@@ -192,8 +196,15 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
   }
 
   function guardarCompletado() {
-    // Inventario se vuelve a montar y consulta los equipos.
     volverAlInventario();
+  }
+
+  // Regresar al detalle conservando el equipo seleccionado.
+  function volverAlDetalleEquipo() {
+    setRegistrandoEquipo(false);
+    setEditandoEquipo(false);
+    setTrasladandoEquipo(false);
+    setCambiandoEstado(false);
   }
 
   // NAVEGACIÓN DEL SIDEBAR
@@ -254,8 +265,8 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
             key={equipoSeleccionado}
             idEquipo={equipoSeleccionado}
             token={token}
-            onCancelar={volverAlInventario}
-            onActualizado={guardarCompletado}
+            onCancelar={volverAlDetalleEquipo}
+            onActualizado={volverAlDetalleEquipo}
           />
         );
       }
@@ -267,8 +278,8 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
             key={equipoSeleccionado}
             idEquipo={equipoSeleccionado}
             token={token}
-            onCancelar={volverAlInventario}
-            onTrasladado={guardarCompletado}
+            onCancelar={volverAlDetalleEquipo}
+            onTrasladado={volverAlDetalleEquipo}
           />
         );
       }
@@ -280,8 +291,8 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
             key={equipoSeleccionado}
             idEquipo={equipoSeleccionado}
             token={token}
-            onCancelar={volverAlInventario}
-            onActualizado={guardarCompletado}
+            onCancelar={volverAlDetalleEquipo}
+            onActualizado={volverAlDetalleEquipo}
           />
         );
       }
@@ -441,7 +452,9 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
           </div>
         </header>
 
-        <section className="main-page">{renderizarContenido()}</section>
+        <section className="main-page">
+          <Suspense fallback={<PantallaCarga />}>{renderizarContenido()}</Suspense>
+        </section>
       </main>
 
       <AsistenteFlotante token={token} />

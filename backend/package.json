@@ -38,7 +38,10 @@
   "overrides": {
     "exceljs": {
       "uuid": "11.1.1",
-      "unzipper": "0.12.4"
+      "unzipper": "0.12.4",
+      "archiver-utils": {
+        "glob": "15.0.3"
+      }
     },
     "eslint": {
       "minimatch": "11.0.12",
