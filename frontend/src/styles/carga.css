@@ -1,0 +1,31 @@
+/* PANTALLA DE CARGA */
+.carga-pantalla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40vh;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+.carga-pantalla__giro {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--borde);
+  border-top-color: var(--verde);
+  border-radius: 50%;
+  animation: carga-pantalla-giro 0.8s linear infinite;
+}
+
+@keyframes carga-pantalla-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carga-pantalla__giro {
+    animation-duration: 2.4s;
+  }
+}

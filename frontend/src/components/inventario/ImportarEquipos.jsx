@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   Upload,
+  Download,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -610,14 +611,26 @@ export default function ImportarEquipos({ abierto, token, onCerrar, onImportados
       </div>
 
       <footer className="imp-acciones">
-        <p className="imp-estado-seleccion" aria-live="polite">
-          {paso === 'revision' && (
-            <>
-              <strong>{seleccionadas.length}</strong> de {filas.length} seleccionados
-              {erroresPendientes > 0 && <span> · {erroresPendientes} con observaciones</span>}
-            </>
-          )}
-        </p>
+        {paso === 'archivo' ? (
+          <a
+            href={`${import.meta.env.BASE_URL}plantillas/plantilla-inventario.xlsx`}
+            download="Plantilla-Inventario.xlsx"
+            className="btn btn-secundario"
+            style={{ textDecoration: 'none' }}
+          >
+            <Download size={17} aria-hidden="true" />
+            Descargar plantilla Excel
+          </a>
+        ) : (
+          <p className="imp-estado-seleccion" aria-live="polite">
+            {paso === 'revision' && (
+              <>
+                <strong>{seleccionadas.length}</strong> de {filas.length} seleccionados
+                {erroresPendientes > 0 && <span> · {erroresPendientes} con observaciones</span>}
+              </>
+            )}
+          </p>
+        )}
 
         <div className="imp-acciones-botones">
           <button type="button" className="btn btn-secundario" disabled={ocupado} onClick={cerrar}>
