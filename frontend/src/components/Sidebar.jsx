@@ -5,6 +5,7 @@ import {
   TriangleAlert,
   History,
   ChartNoAxesColumn,
+  ClipboardList,
   Users,
   Settings,
   LogOut,
@@ -17,10 +18,11 @@ import '../styles/sidebar.css';
 const opcionesPrincipales = [
   { id: 'inicio', nombre: 'Inicio', Icono: House },
   { id: 'inventario', nombre: 'Inventario', Icono: Package },
+  { id: 'historial', nombre: 'Historial', Icono: History },
   { id: 'mantenimiento', nombre: 'Mantenimiento', Icono: Wrench },
   { id: 'incidencias', nombre: 'Incidencias', Icono: TriangleAlert },
-  { id: 'historial', nombre: 'Historial', Icono: History },
   { id: 'reportes', nombre: 'Reportes', Icono: ChartNoAxesColumn },
+  { id: 'materiales', nombre: 'Materiales', Icono: ClipboardList },
 ];
 
 const opcionesAdministracion = [
@@ -40,11 +42,11 @@ function obtenerIniciales(nombre) {
   return letras.join('') || '?';
 }
 
-export default function Sidebar({ paginaActual, cambiarPagina, usuario, cerrarSesion }) {
+export default function Sidebar({ paginaActual, cambiarPagina, usuario, cerrarSesion, puedeVerMateriales = false }) {
   const esSuperadministrador = verificarSuperadmin(usuario);
   const mostrarReportes = puedeVerReportes(usuario);
   const opcionesVisibles = opcionesPrincipales.filter(
-    (opcion) => opcion.id !== 'reportes' || mostrarReportes
+    (opcion) => (opcion.id !== 'reportes' || mostrarReportes) && (opcion.id !== 'materiales' || esSuperadministrador || puedeVerMateriales)
   );
 
   const nombreUsuario = usuario?.nombre?.trim() || 'Mi perfil';

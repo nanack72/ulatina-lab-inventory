@@ -24,6 +24,7 @@ const configuracionRoutes = require('./routes/configuracionRoutes');
 const usuariosRoutes = require('./routes/usuariosRoutes');
 const importacionEquiposRoutes = require('./routes/importacionEquiposRoutes');
 const incidenciasRoutes = require('./routes/incidenciasRoutes');
+const materialesCursosRoutes = require('./routes/materialesCursosRoutes');
 
 // Importamos la tarea de limpieza de JWT.
 const { iniciarLimpiezaTokens } = require('../jobs/limpiezaTokens');
@@ -78,6 +79,8 @@ app.use(
 );
 // Aplicar el límite especial antes del parser general de 100 kB.
 app.use('/api/importacion-equipos/confirmar', express.json({ limit: '2mb' }));
+// El nuevo módulo autentica antes de interpretar las cargas de materiales.
+app.use('/api/materiales-cursos', materialesCursosRoutes);
 app.use(express.json());
 
 // Rutas de la API.

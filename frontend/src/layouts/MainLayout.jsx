@@ -1,11 +1,12 @@
 import Notificacion from '../components/comunes/Notificacion';
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 
 import Sidebar from '../components/Sidebar';
 import NavegacionMovil from '../components/NavegacionMovil';
 import '../styles/navegacionMovil.css';
 import { useTablasEnTarjetas } from '../hooks/useTablasEnTarjetas';
 import { puedeVerReportes } from '../utils/permisosUI';
+import { consultarAccesoMateriales } from '../services/materialesCursosService';
 import PantallaCarga from '../components/comunes/PantallaCarga';
 
 // PÁGINAS
@@ -24,6 +25,7 @@ const Usuarios = lazy(() => import('../pages/Usuarios'));
 const Reportes = lazy(() => import('../pages/Reportes'));
 const Mantenimiento = lazy(() => import('../pages/Mantenimiento'));
 const Incidencias = lazy(() => import('../pages/Incidencias'));
+const MaterialesCursos = lazy(() => import('../pages/MaterialesCursos'));
 
 // El orden de todos los estilos se define en src/estilos.js; estas reglas de teléfono van al final.
 import '../styles/tablasMovil.css';
@@ -37,6 +39,7 @@ const nombresPaginas = {
   mantenimiento: 'Mantenimiento',
   incidencias: 'Incidencias',
   historial: 'Historial',
+  materiales: 'Materiales para cursos',
   reportes: 'Reportes',
   usuarios: 'Usuarios',
   configuracion: 'Configuración',
@@ -88,6 +91,18 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
 
   const rol = normalizarRol(usuario?.rol);
   const esSuperadministrador = rol === 'superadministrador';
+  const [accesoMateriales, setAccesoMateriales] = useState(null);
+  const puedeVerMateriales = esSuperadministrador || (accesoMateriales?.token === token && accesoMateriales.autorizado === true);
+
+  // El backend consulta las asignaciones actuales de carrera y sede.
+  useEffect(() => {
+    if (!token || esSuperadministrador) return undefined;
+    const controller = new AbortController();
+    consultarAccesoMateriales(token, controller.signal)
+      .then(datos => { if (!controller.signal.aborted) setAccesoMateriales({ token, autorizado: datos.autorizado }); })
+      .catch(() => { if (!controller.signal.aborted) setAccesoMateriales({ token, autorizado: false }); });
+    return () => controller.abort();
+  }, [token, esSuperadministrador]);
 
   // El backend valida los permisos actuales en cada operación.
   const usuarioPuedeRegistrar =
@@ -396,6 +411,11 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
       return <Configuracion token={token} />;
     }
 
+    if (paginaActual === 'materiales') {
+      if (!puedeVerMateriales) return <Notificacion tipo="error">No tiene acceso a Materiales para cursos.</Notificacion>;
+      return <MaterialesCursos token={token} usuario={usuario} />;
+    }
+
     // REPORTES
     if (paginaActual === 'reportes') {
       if (!puedeVerReportes(usuario)) {
@@ -439,6 +459,7 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
         paginaActual={paginaActual}
         cambiarPagina={navegarA}
         usuario={usuario}
+        puedeVerMateriales={puedeVerMateriales}
         cerrarSesion={cerrarSesion}
       />
 
@@ -448,6 +469,7 @@ export default function MainLayout({ usuario, token, cerrarSesion, onTokenActual
             paginaActual={paginaActual}
             cambiarPagina={navegarA}
             usuario={usuario}
+            puedeVerMateriales={puedeVerMateriales}
             cerrarSesion={cerrarSesion}
           />
           <div>
