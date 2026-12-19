@@ -95,7 +95,7 @@
 
 .traslado-confirmacion h2 {
   margin: 0 0 10px;
-  font-size: 21px;
+  font-size: var(--fs-dialogo);
 }
 
 .traslado-confirmacion > p {

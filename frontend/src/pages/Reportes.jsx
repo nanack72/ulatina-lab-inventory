@@ -285,11 +285,6 @@ export default function Reportes({ token }) {
                   )}
                 </div>
               </div>
-              <p className="mod-nota-exportacion">
-                Los filtros se aplican a las métricas de <strong>Fallas frecuentes</strong> y a la
-                exportación a Excel (<strong>Inventario</strong>, <strong>Mantenimientos</strong>,{' '}
-                <strong>Incidencias</strong> y <strong>Fallas frecuentes</strong>).
-              </p>
               <div
                 className="mod-tabla-wrap"
                 role="region"

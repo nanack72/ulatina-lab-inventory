@@ -31,7 +31,9 @@ async function servicioAislado() {
       RESET ROLE;`);
     await db.exec(readFileSync(path.resolve(__dirname, '../../database/migrations/014_materiales_cursos.sql'), 'utf8'));
     // Una segunda ejecución de la migración no duplica catálogos ni abre el período.
-    await db.exec(readFileSync(path.resolve(__dirname, '../../database/migrations/014_materiales_cursos.sql'), 'utf8'));
+    const migracion015 = readFileSync(path.resolve(__dirname, '../../database/migrations/015_materiales_historial_configuracion.sql'), 'utf8');
+    await db.exec(migracion015);
+    await db.exec(migracion015);
     await db.exec('SET ROLE pes_runtime');
     const adapter = { query: (sql, params) => db.query(sql, params), release() {} };
     const pool = { ...adapter, connect: async () => adapter };
@@ -86,6 +88,33 @@ test('migración, permisos por carrera/sede, historial, totales y exportación d
     await s.quitarAcceso(admin, { idUsuario: 2, carrera: '20007', idSede: 1 });
     assert.equal((await s.acceso(autor)).autorizado, false);
     await assert.rejects(s.detalle(autor, id), /no autorizada/i);
+  } finally { await db.close(); }
+});
+
+test('la configuración deja historial con el responsable y no se puede modificar', async () => {
+  const { db, servicio: s } = await servicioAislado();
+  try {
+    const p = (await s.catalogos(admin)).periodos[0];
+    await s.guardarPeriodo(admin, { abierto: true }, p.id_periodo);
+    await s.guardarPeriodo(admin, { abierto: false }, p.id_periodo);
+    await s.guardarPeriodo(admin, { anio: 2027, cuatrimestre: 2, abierto: false });
+    await s.guardarCarrera(admin, { codigo: '99999', nombre: 'Carrera de prueba', activo: true });
+    await s.guardarCarrera(admin, { nombre: 'Carrera renombrada', activo: false }, '99999');
+    const permiso = { id_usuario: 2, codigo_carrera: '20007', id_sede: 1, puede_solicitar: true, puede_revisar: false };
+    await s.guardarAcceso(admin, permiso);
+    await s.guardarAcceso(admin, { ...permiso, puede_revisar: true });
+    await s.quitarAcceso(admin, { idUsuario: '2', carrera: '20007', idSede: '1' });
+    await s.quitarAcceso(admin, { idUsuario: '2', carrera: '20007', idSede: '1' });
+    const eventos = await s.historialConfiguracion(admin);
+    assert.deepEqual(
+      eventos.map(e => `${e.entidad}:${e.accion}`).reverse(),
+      ['periodo:abrir', 'periodo:cerrar', 'periodo:crear', 'carrera:crear', 'carrera:actualizar', 'acceso:crear', 'acceso:actualizar', 'acceso:quitar']
+    );
+    assert.ok(eventos.every(e => e.responsable === admin.nombre));
+    assert.equal(eventos.at(-1).referencia, '2027-C1');
+    await assert.rejects(s.historialConfiguracion(autor), /Superadministrador/);
+    await assert.rejects(db.query('UPDATE public.materiales_configuracion_historial SET referencia = $1', ['x']), /permission denied/);
+    await assert.rejects(db.query('DELETE FROM public.materiales_configuracion_historial'), /permission denied/);
   } finally { await db.close(); }
 });
 

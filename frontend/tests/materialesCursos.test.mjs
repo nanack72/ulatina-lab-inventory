@@ -30,3 +30,14 @@ test('serializa únicamente las partidas, no datos internos del formulario o cam
 test('codifica filtros sin incluir campos vacíos', () => {
   assert.equal(consultaMateriales({ q: 'Redes & cables', id_sede: '', pagina: 1 }), '?q=Redes+%26+cables&pagina=1');
 });
+
+test('el módulo de materiales usa el diálogo propio y no los cuadros nativos del navegador', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const carpeta = new URL('../src/components/materiales/', import.meta.url);
+  const archivos = readdirSync(carpeta).filter((nombre) => nombre.endsWith('.jsx'));
+  assert.ok(archivos.length > 0);
+  for (const nombre of archivos) {
+    const codigo = readFileSync(new URL(nombre, carpeta), 'utf8');
+    assert.ok(!/window\.(confirm|alert|prompt)\(/.test(codigo), `${nombre} usa un cuadro nativo`);
+  }
+});

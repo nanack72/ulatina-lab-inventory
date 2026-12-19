@@ -146,7 +146,7 @@
 
 .cambio-estado-confirmacion-titulo h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--fs-dialogo);
 }
 
 .cambio-estado-confirmacion > p {

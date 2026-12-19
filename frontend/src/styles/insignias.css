@@ -1,7 +1,7 @@
 /* Apariencia compartida de estados, tipos y prioridades. */
 .main-layout
   .main-page
-  :is(.ini-pill, .inv-estado, .usu-estado, .mod-insignia, select.mod-select-estado) {
+  :is(.ini-pill, .inv-estado, .usu-estado, .mc-estado, .mod-insignia, select.mod-select-estado) {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -29,6 +29,8 @@
   :is(
     .inv-estado--operativo,
     .usu-estado-activo,
+    .mc-estado-aprobada,
+    .mc-estado-remitida,
     .mod-insignia-verde,
     .ini-pill--verde,
     .ini-pill--completado
@@ -40,7 +42,15 @@
 
 .main-layout
   .main-page
-  :is(.inv-estado--mantenimiento, .mod-insignia-ambar, .ini-pill--ambar, .ini-pill--proceso) {
+  :is(
+    .inv-estado--mantenimiento,
+    .mc-estado-enviada,
+    .mc-estado-en_revision,
+    .mc-estado-devuelta,
+    .mod-insignia-ambar,
+    .ini-pill--ambar,
+    .ini-pill--proceso
+  ) {
   --insignia-fondo: #fff6e6;
   --insignia-texto: #845212;
   --insignia-borde: #a38a60;
@@ -48,7 +58,13 @@
 
 .main-layout
   .main-page
-  :is(.inv-estado--baja, .usu-estado-inactivo, .mod-insignia-rojo, .ini-pill--repuesto) {
+  :is(
+    .inv-estado--baja,
+    .usu-estado-inactivo,
+    .mc-estado-cancelada,
+    .mod-insignia-rojo,
+    .ini-pill--repuesto
+  ) {
   --insignia-fondo: #fff0ed;
   --insignia-texto: #a12d25;
   --insignia-borde: #b17c76;
@@ -72,7 +88,7 @@
 @media (max-width: 800px) {
   .main-layout
     .main-page
-    :is(.ini-pill, .inv-estado, .usu-estado, .mod-insignia, select.mod-select-estado) {
+    :is(.ini-pill, .inv-estado, .usu-estado, .mc-estado, .mod-insignia, select.mod-select-estado) {
     min-height: 44px;
     font-size: 16px;
     line-height: 22px;
@@ -82,7 +98,7 @@
 @media (forced-colors: active) {
   .main-layout
     .main-page
-    :is(.ini-pill, .inv-estado, .usu-estado, .mod-insignia, select.mod-select-estado) {
+    :is(.ini-pill, .inv-estado, .usu-estado, .mc-estado, .mod-insignia, select.mod-select-estado) {
     border-color: CanvasText;
     background-color: Canvas;
     color: CanvasText;

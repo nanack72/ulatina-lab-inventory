@@ -257,19 +257,40 @@ async function cambiarEstado(usuario, id, body) {
 function exigirAdmin(usuario) {
   if (!esAdmin(usuario)) throw errorSolicitud('Se requiere el perfil Superadministrador.', 403);
 }
+// Deja constancia de quién cambió la configuración, dentro de la misma transacción del cambio.
+async function registrarConfiguracion(cliente, usuario, entidad, accion, referencia, detalle = null) {
+  await cliente.query(
+    `INSERT INTO ${PREFIJO}configuracion_historial (id_usuario, entidad, accion, referencia, detalle)
+     VALUES ($1, $2, $3, $4, $5::jsonb)`,
+    [usuario.idUsuario, entidad, accion, referencia, detalle ? JSON.stringify(detalle) : null]
+  );
+}
 async function guardarPeriodo(usuario, body, id) {
   exigirAdmin(usuario);
   if (typeof body.abierto !== 'boolean') throw errorSolicitud('Indique si el período está abierto.');
   if (id) {
-    const { rows } = await pool.query(`UPDATE ${PREFIJO}periodo SET abierto=$2 WHERE id_periodo=$1 RETURNING *`, [id, body.abierto]);
-    if (!rows.length) throw errorSolicitud('Período no encontrado.', 404);
-    return rows[0];
+    return transaccion(async (cliente) => {
+      const { rows } = await cliente.query(
+        `UPDATE ${PREFIJO}periodo SET abierto=$2 WHERE id_periodo=$1 RETURNING *`,
+        [id, body.abierto]
+      );
+      if (!rows.length) throw errorSolicitud('Período no encontrado.', 404);
+      const p = rows[0];
+      await registrarConfiguracion(cliente, usuario, 'periodo', body.abierto ? 'abrir' : 'cerrar', `${p.anio}-C${p.cuatrimestre}`);
+      return p;
+    });
   }
   const anio = entero(body.anio, 'Año', 2100);
   if (anio < 2000) throw errorSolicitud('Año fuera del rango permitido.');
   const cuatrimestre = entero(body.cuatrimestre, 'Cuatrimestre', 3);
-  const { rows } = await pool.query(`INSERT INTO ${PREFIJO}periodo (anio,cuatrimestre,abierto) VALUES ($1,$2,$3) RETURNING *`, [anio, cuatrimestre, body.abierto]);
-  return rows[0];
+  return transaccion(async (cliente) => {
+    const { rows } = await cliente.query(
+      `INSERT INTO ${PREFIJO}periodo (anio,cuatrimestre,abierto) VALUES ($1,$2,$3) RETURNING *`,
+      [anio, cuatrimestre, body.abierto]
+    );
+    await registrarConfiguracion(cliente, usuario, 'periodo', 'crear', `${anio}-C${cuatrimestre}`, { abierto: body.abierto });
+    return rows[0];
+  });
 }
 async function guardarCarrera(usuario, body, editarCodigo) {
   exigirAdmin(usuario);
@@ -279,9 +300,12 @@ async function guardarCarrera(usuario, body, editarCodigo) {
   const sql = editarCodigo
     ? `UPDATE ${PREFIJO}carrera SET nombre=$2, activo=$3 WHERE codigo=$1 RETURNING *`
     : `INSERT INTO ${PREFIJO}carrera (codigo,nombre,activo) VALUES ($1,$2,$3) RETURNING *`;
-  const { rows } = await pool.query(sql, [c, nombre, body.activo]);
-  if (!rows.length) throw errorSolicitud('Carrera no encontrada.', 404);
-  return rows[0];
+  return transaccion(async (cliente) => {
+    const { rows } = await cliente.query(sql, [c, nombre, body.activo]);
+    if (!rows.length) throw errorSolicitud('Carrera no encontrada.', 404);
+    await registrarConfiguracion(cliente, usuario, 'carrera', editarCodigo ? 'actualizar' : 'crear', c, { nombre, activo: body.activo });
+    return rows[0];
+  });
 }
 async function listarAccesos(usuario) {
   exigirAdmin(usuario);
@@ -303,17 +327,44 @@ async function guardarAcceso(usuario, body) {
   if (typeof solicitar !== 'boolean' || typeof revisar !== 'boolean' || (!solicitar && !revisar)) {
     throw errorSolicitud('Seleccione al menos un permiso.');
   }
-  const { rows } = await pool.query(`INSERT INTO ${PREFIJO}acceso (id_usuario,codigo_carrera,id_sede,puede_solicitar,puede_revisar)
-    SELECT id_usuario,$2,$3,$4,$5 FROM public.usuario WHERE id_usuario=$1 AND activo
-    ON CONFLICT (id_usuario,codigo_carrera,id_sede) DO UPDATE SET puede_solicitar=EXCLUDED.puede_solicitar, puede_revisar=EXCLUDED.puede_revisar
-    RETURNING *`, [idUsuario, carrera, sede, solicitar, revisar]);
-  if (!rows.length) throw errorSolicitud('Usuario no encontrado o inactivo.', 404);
-  return rows[0];
+  return transaccion(async (cliente) => {
+    const { rows } = await cliente.query(
+      `INSERT INTO ${PREFIJO}acceso (id_usuario,codigo_carrera,id_sede,puede_solicitar,puede_revisar)
+       SELECT id_usuario,$2,$3,$4,$5 FROM public.usuario WHERE id_usuario=$1 AND activo
+       ON CONFLICT (id_usuario,codigo_carrera,id_sede) DO UPDATE SET puede_solicitar=EXCLUDED.puede_solicitar, puede_revisar=EXCLUDED.puede_revisar
+       RETURNING *, (xmax = 0) AS insertado`,
+      [idUsuario, carrera, sede, solicitar, revisar]
+    );
+    if (!rows.length) throw errorSolicitud('Usuario no encontrado o inactivo.', 404);
+    const { insertado, ...acceso } = rows[0];
+    await registrarConfiguracion(cliente, usuario, 'acceso', insertado ? 'crear' : 'actualizar', `${idUsuario}/${carrera}/${sede}`, {
+      puede_solicitar: solicitar,
+      puede_revisar: revisar,
+    });
+    return acceso;
+  });
 }
 async function quitarAcceso(usuario, params) {
   exigirAdmin(usuario);
-  await pool.query(`DELETE FROM ${PREFIJO}acceso WHERE id_usuario=$1 AND codigo_carrera=$2 AND id_sede=$3`,
-    [entero(params.idUsuario, 'Usuario'), codigo(params.carrera), entero(params.idSede, 'Sede')]);
+  const idUsuario = entero(params.idUsuario, 'Usuario');
+  const carrera = codigo(params.carrera);
+  const sede = entero(params.idSede, 'Sede');
+  await transaccion(async (cliente) => {
+    const { rows } = await cliente.query(
+      `DELETE FROM ${PREFIJO}acceso WHERE id_usuario=$1 AND codigo_carrera=$2 AND id_sede=$3 RETURNING puede_solicitar, puede_revisar`,
+      [idUsuario, carrera, sede]
+    );
+    if (rows.length) await registrarConfiguracion(cliente, usuario, 'acceso', 'quitar', `${idUsuario}/${carrera}/${sede}`, rows[0]);
+  });
+}
+async function historialConfiguracion(usuario) {
+  exigirAdmin(usuario);
+  const { rows } = await pool.query(
+    `SELECT h.id_evento, h.entidad, h.accion, h.referencia, h.detalle, h.creado_en, u.nombre_completo AS responsable
+     FROM ${PREFIJO}configuracion_historial h JOIN public.usuario u ON u.id_usuario = h.id_usuario
+     ORDER BY h.creado_en DESC, h.id_evento DESC LIMIT 50`
+  );
+  return rows;
 }
 
 // Solo revisores autorizados pueden generar un consolidado remitible a Compras.
@@ -341,4 +392,4 @@ async function filasExportacion(usuario, query) {
 }
 
 module.exports = { acceso, catalogos, verificarAlcance, listar, consolidado, detalle, crear, editar, cambiarEstado,
-  guardarPeriodo, guardarCarrera, listarAccesos, guardarAcceso, quitarAcceso, filasExportacion, detalleHistorial, esAdmin };
+  guardarPeriodo, guardarCarrera, listarAccesos, guardarAcceso, quitarAcceso, historialConfiguracion, filasExportacion, detalleHistorial, esAdmin };

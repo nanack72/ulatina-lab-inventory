@@ -1,13 +1,26 @@
 export const ESTADOS = {
-  borrador: 'Borrador', enviada: 'Enviada', en_revision: 'En revisión', devuelta: 'Devuelta',
-  aprobada: 'Aprobada', remitida: 'Remitida a Compras', cancelada: 'Cancelada',
+  borrador: 'Borrador',
+  enviada: 'Enviada',
+  en_revision: 'En revisión',
+  devuelta: 'Devuelta',
+  aprobada: 'Aprobada',
+  remitida: 'Remitida a Compras',
+  cancelada: 'Cancelada',
 };
 export const CAMPOS_PARTIDA = [
-  ['curso', 'Materia o curso'], ['objetivo', 'Descripción y objetivo'], ['nombre_material', 'Material'],
-  ['unidad_medida', 'Unidad de medida'], ['cantidad', 'Cantidad'], ['precio_unitario', 'Precio unitario'],
-  ['proveedor', 'Posible proveedor'], ['fecha_estimada', 'Fecha estimada'], ['enlace', 'Enlace'], ['observaciones', 'Observaciones'],
+  ['curso', 'Materia o curso'],
+  ['objetivo', 'Descripción y objetivo'],
+  ['nombre_material', 'Material'],
+  ['unidad_medida', 'Unidad de medida'],
+  ['cantidad', 'Cantidad'],
+  ['precio_unitario', 'Precio unitario'],
+  ['proveedor', 'Posible proveedor'],
+  ['fecha_estimada', 'Fecha estimada'],
+  ['enlace', 'Enlace'],
+  ['observaciones', 'Observaciones'],
 ];
-export const periodoTexto = p => `${['', 'I', 'II', 'III'][p.cuatrimestre]} Cuatrimestre ${p.anio}`;
+export const periodoTexto = (p) =>
+  `${['', 'I', 'II', 'III'][p.cuatrimestre]} Cuatrimestre ${p.anio}`;
 
 function enteroEscalado(valor, escala) {
   const t = String(valor ?? '').trim();
@@ -30,7 +43,13 @@ export function dinero(monto, moneda = 'CRC') {
   return `${moneda === 'USD' ? 'US$' : '₡'}${parte},${String(c % 100n).padStart(2, '0')}`;
 }
 export function fechaHora(valor) {
-  return valor ? new Intl.DateTimeFormat('es-CR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Costa_Rica' }).format(new Date(valor)) : '—';
+  return valor
+    ? new Intl.DateTimeFormat('es-CR', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+        timeZone: 'America/Costa_Rica',
+      }).format(new Date(valor))
+    : '—';
 }
 export function accionesEstado(s) {
   const acciones = [];
@@ -40,16 +59,30 @@ export function accionesEstado(s) {
   }
   if (s.puede_revisar) {
     if (s.estado === 'enviada') acciones.push(['en_revision', 'Iniciar revisión']);
-    if (['enviada', 'en_revision'].includes(s.estado)) acciones.push(['devuelta', 'Devolver para corrección'], ['aprobada', 'Aprobar']);
+    if (['enviada', 'en_revision'].includes(s.estado))
+      acciones.push(['devuelta', 'Devolver para corrección'], ['aprobada', 'Aprobar']);
     if (s.estado === 'aprobada') acciones.push(['remitida', 'Marcar remitida a Compras']);
   }
   return acciones;
 }
 export function nuevaPartida(id, datos = {}) {
-  const partida = { clave: id, imagen_base64: datos.imagen_base64 || '', mime_vista: 'image/jpeg', fila: datos.fila, errores: datos.errores || [] };
-  for (const [campo] of CAMPOS_PARTIDA) partida[campo] = datos[campo] == null ? (campo === 'cantidad' ? '1' : '') : String(datos[campo]);
+  const partida = {
+    clave: id,
+    imagen_base64: datos.imagen_base64 || '',
+    mime_vista: 'image/jpeg',
+    fila: datos.fila,
+    errores: datos.errores || [],
+  };
+  for (const [campo] of CAMPOS_PARTIDA)
+    partida[campo] =
+      datos[campo] == null ? (campo === 'cantidad' ? '1' : '') : String(datos[campo]);
   return partida;
 }
 export function serializarPartidas(partidas) {
-  return partidas.map(p => Object.fromEntries([...CAMPOS_PARTIDA.map(([campo]) => [campo, p[campo]]), ['imagen_base64', p.imagen_base64 || null]]));
+  return partidas.map((p) =>
+    Object.fromEntries([
+      ...CAMPOS_PARTIDA.map(([campo]) => [campo, p[campo]]),
+      ['imagen_base64', p.imagen_base64 || null],
+    ])
+  );
 }

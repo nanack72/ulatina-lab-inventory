@@ -30,7 +30,7 @@
   overflow-wrap: anywhere;
 }
 .equipo-confirmacion-dialogo h2 {
-  font-size: 21px;
+  font-size: var(--fs-dialogo);
   line-height: 1.35;
 }
 .equipo-confirmacion-dialogo p {

@@ -56,6 +56,7 @@ router.patch('/periodos/:id', responder(req => servicio.guardarPeriodo(req.usuar
 router.post('/carreras', responder(req => servicio.guardarCarrera(req.usuario, req.body || {}), 201));
 router.put('/carreras/:codigo', responder(req => servicio.guardarCarrera(req.usuario, req.body || {}, req.params.codigo)));
 router.get('/accesos', responder(req => servicio.listarAccesos(req.usuario)));
+router.get('/configuracion/historial', responder(req => servicio.historialConfiguracion(req.usuario)));
 router.post('/accesos', responder(req => servicio.guardarAcceso(req.usuario, req.body || {})));
 router.delete('/accesos/:idUsuario/:carrera/:idSede', responder(async req => {
   await servicio.quitarAcceso(req.usuario, req.params);

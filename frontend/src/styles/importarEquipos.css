@@ -59,7 +59,7 @@
 .imp-dialogo .imp-encabezado h2 {
   margin: 0;
   color: var(--texto-fuerte);
-  font-size: 20px;
+  font-size: var(--fs-dialogo);
   font-weight: 600;
   line-height: 1.3;
 }

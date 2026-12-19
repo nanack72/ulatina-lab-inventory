@@ -9,8 +9,17 @@ export function consultaMateriales(datos = {}) {
   return texto ? `?${texto}` : '';
 }
 
-async function peticion(token, ruta, { method = 'GET', body, archivo, signal, descarga = false } = {}) {
-  const headers = { Authorization: `Bearer ${token}`, Accept: descarga ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/json' };
+async function peticion(
+  token,
+  ruta,
+  { method = 'GET', body, archivo, signal, descarga = false } = {}
+) {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: descarga
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      : 'application/json',
+  };
   let contenido;
   if (archivo) {
     contenido = new FormData();
@@ -21,15 +30,26 @@ async function peticion(token, ruta, { method = 'GET', body, archivo, signal, de
   }
   let respuesta;
   try {
-    respuesta = await fetch(`${API}${ruta}`, { method, headers, body: contenido, signal, cache: 'no-store' });
+    respuesta = await fetch(`${API}${ruta}`, {
+      method,
+      headers,
+      body: contenido,
+      signal,
+      cache: 'no-store',
+    });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
     throw new Error('No fue posible conectar con el servidor.', { cause: error });
   }
-  if (descarga && respuesta.ok && respuesta.headers.get('content-type')?.includes('spreadsheetml')) return respuesta.blob();
+  if (descarga && respuesta.ok && respuesta.headers.get('content-type')?.includes('spreadsheetml'))
+    return respuesta.blob();
   const resultado = await respuesta.json().catch(() => null);
   if (!respuesta.ok || resultado?.success !== true || descarga) {
-    const error = new Error(resultado?.message || 'No fue posible completar la operación de materiales.');
+    const mensaje =
+      respuesta.status === 401
+        ? 'Su sesión ya no es válida. Inicie sesión nuevamente.'
+        : resultado?.message || 'No fue posible completar la operación de materiales.';
+    const error = new Error(mensaje);
     error.status = respuesta.status;
     throw error;
   }

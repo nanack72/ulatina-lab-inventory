@@ -34,7 +34,8 @@
 .detalle-pagina,
 .cfg-pagina,
 .hg-pagina,
-.perfil-pagina {
+.perfil-pagina,
+.mc-pagina {
   display: flex;
   flex-direction: column;
   gap: var(--std-gap-pagina);
@@ -89,7 +90,11 @@
 .registro-tarjeta-titulo h2,
 .hist-titulo h2,
 .hc-titulo h2,
-.perfil-identidad h2 {
+.perfil-identidad h2,
+.perfil-tarjeta h3,
+.mod-subpanel h2,
+.mod-titulo-tabla,
+.detalle-historial-selector-texto h2 {
   margin: 0;
   color: var(--std-h2-color);
   font-size: var(--std-h2-size);
@@ -127,7 +132,8 @@
   .detalle-pagina,
   .cfg-pagina,
   .hg-pagina,
-  .perfil-pagina {
+  .perfil-pagina,
+  .mc-pagina {
     padding: 0 0 24px;
   }
 }
