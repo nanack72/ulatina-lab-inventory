@@ -91,6 +91,32 @@ test('migración, permisos por carrera/sede, historial, totales y exportación d
   } finally { await db.close(); }
 });
 
+test('paginación de solicitudes: 10, 20 y 50, alcance y límite inválido', async () => {
+  const { db, servicio: s } = await servicioAislado();
+  try {
+    const p = (await s.catalogos(admin)).periodos[0];
+    await s.guardarPeriodo(admin, { abierto: true }, p.id_periodo);
+    const base = { id_periodo: p.id_periodo, codigo_carrera: '20007', id_sede: 1, moneda: 'CRC', materiales: [item] };
+    for (let i = 0; i < 12; i += 1) await s.crear(admin, base);
+    const primera = await s.listar(admin, {});
+    assert.equal(primera.limite, 10);
+    assert.equal(primera.total, 12);
+    assert.equal(primera.solicitudes.length, 10);
+    const segunda = await s.listar(admin, { pagina: '2', limite: '10' });
+    assert.equal(segunda.solicitudes.length, 2);
+    assert.equal(segunda.pagina, 2);
+    assert.ok(segunda.solicitudes.every(f => !primera.solicitudes.some(g => f.id_solicitud === g.id_solicitud)));
+    for (const limite of [20, 50]) {
+      const resultado = await s.listar(admin, { pagina: '99', limite: String(limite) });
+      assert.equal(resultado.pagina, 1);
+      assert.equal(resultado.limite, limite);
+      assert.equal(resultado.solicitudes.length, 12);
+    }
+    await assert.rejects(s.listar(admin, { limite: '15' }), /Límite no válido/);
+    assert.equal((await s.listar(otro, { limite: '50' })).total, 0);
+  } finally { await db.close(); }
+});
+
 test('la configuración deja historial con el responsable y no se puede modificar', async () => {
   const { db, servicio: s } = await servicioAislado();
   try {

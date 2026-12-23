@@ -402,6 +402,54 @@ export default function Inicio({ usuario, token, onVerEquipo, onIrA, onSesionExp
         </div>
       </section>
 
+      {/* ACTIVIDAD RECIENTE */}
+      <Panel
+        titulo="Actividad reciente"
+        subtitulo="Últimos movimientos registrados"
+        enlace="Ver historial"
+        onEnlace={() => onIrA?.('historial')}
+      >
+        {errorActividad ? (
+          <Aviso conError onReintentar={recargarDatos}>
+            {errorActividad}
+          </Aviso>
+        ) : cargando ? (
+          <Aviso>Consultando actividad…</Aviso>
+        ) : actividad.length === 0 ? (
+          <Aviso>Todavía no hay movimientos registrados.</Aviso>
+        ) : (
+          <ul className="ini-actividad">
+            {actividad.map((movimiento) => {
+              const { titulo, icono } = describirActividad(movimiento);
+              const Icono = ICONOS_ACTIVIDAD[icono] ?? ArrowLeftRight;
+
+              return (
+                <li key={`${movimiento.tipo}-${movimiento.id_equipo}-${movimiento.fecha}`}>
+                  <span className="ini-icono ini-icono--verde ini-icono--redondo">
+                    <Icono size={17} aria-hidden="true" />
+                  </span>
+
+                  <div>
+                    <strong>{titulo}</strong>
+                    <small>
+                      <BotonEquipo
+                        id={movimiento.id_equipo}
+                        onVerEquipo={onVerEquipo}
+                        className="ini-equipo ini-equipo--chico"
+                      >
+                        {movimiento.nombre || movimiento.placa_institucional || 'Equipo'}
+                      </BotonEquipo>
+                      {' · '}
+                      {tiempoRelativo(movimiento.fecha, ahora)}
+                    </small>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
+
       <div className="ini-fila">
         {/* MANTENIMIENTOS RECIENTES */}
         <Panel
@@ -517,54 +565,6 @@ export default function Inicio({ usuario, token, onVerEquipo, onIrA, onSesionExp
           )}
         </Panel>
       </div>
-
-      {/* ACTIVIDAD RECIENTE */}
-      <Panel
-        titulo="Actividad reciente"
-        subtitulo="Últimos movimientos registrados"
-        enlace="Ver historial"
-        onEnlace={() => onIrA?.('historial')}
-      >
-        {errorActividad ? (
-          <Aviso conError onReintentar={recargarDatos}>
-            {errorActividad}
-          </Aviso>
-        ) : cargando ? (
-          <Aviso>Consultando actividad…</Aviso>
-        ) : actividad.length === 0 ? (
-          <Aviso>Todavía no hay movimientos registrados.</Aviso>
-        ) : (
-          <ul className="ini-actividad">
-            {actividad.map((movimiento) => {
-              const { titulo, icono } = describirActividad(movimiento);
-              const Icono = ICONOS_ACTIVIDAD[icono] ?? ArrowLeftRight;
-
-              return (
-                <li key={`${movimiento.tipo}-${movimiento.id_equipo}-${movimiento.fecha}`}>
-                  <span className="ini-icono ini-icono--verde ini-icono--redondo">
-                    <Icono size={17} aria-hidden="true" />
-                  </span>
-
-                  <div>
-                    <strong>{titulo}</strong>
-                    <small>
-                      <BotonEquipo
-                        id={movimiento.id_equipo}
-                        onVerEquipo={onVerEquipo}
-                        className="ini-equipo ini-equipo--chico"
-                      >
-                        {movimiento.nombre || movimiento.placa_institucional || 'Equipo'}
-                      </BotonEquipo>
-                      {' · '}
-                      {tiempoRelativo(movimiento.fecha, ahora)}
-                    </small>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Panel>
     </div>
   );
 }

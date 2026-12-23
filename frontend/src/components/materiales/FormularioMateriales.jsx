@@ -211,6 +211,7 @@ export default function FormularioMateriales({
   usuario,
   catalogos,
   detalle,
+  importarExcel = false,
   onVolver,
   onGuardado,
 }) {
@@ -318,8 +319,8 @@ export default function FormularioMateriales({
     try {
       await descargarMateriales(
         token,
-        `/plantilla${consultaMateriales(alcance)}`,
-        'Plantilla-materiales-cursos.xlsx'
+        `/plantilla-institucional${consultaMateriales(alcance)}`,
+        'Insumos para Cursos I Cuatri 2027.xlsx'
       );
     } catch (e) {
       setError(e.message);
@@ -329,6 +330,7 @@ export default function FormularioMateriales({
   }
   async function guardar(e) {
     e.preventDefault();
+    if (importarExcel && !importado) return;
     setError('');
     setOcupado(true);
     try {
@@ -360,12 +362,14 @@ export default function FormularioMateriales({
           <h2>
             {existente
               ? `Editar solicitud #${existente.id_solicitud}`
-              : 'Nueva solicitud de materiales'}
+              : importarExcel ? 'Importar materiales desde Excel' : 'Nueva solicitud de materiales'}
           </h2>
           <p>
             {existente
               ? 'Actualice las partidas antes de enviar nuevamente a revisión.'
-              : 'Una solicitud agrupa materiales de una carrera, sede, cuatrimestre, solicitante y moneda.'}
+              : importarExcel
+                ? 'Seleccione el alcance, importe el Excel y revise las partidas antes de guardar.'
+                : 'Una solicitud agrupa materiales de una carrera, sede, cuatrimestre, solicitante y moneda.'}
           </p>
         </div>
         <button
@@ -440,9 +444,9 @@ export default function FormularioMateriales({
             </>
           )}
         </fieldset>
-        {!existente && (
+        {!existente && importarExcel && (
           <fieldset className="mc-bloque" disabled={ocupado}>
-            <legend>Importar desde Excel (opcional)</legend>
+            <legend>Importar desde Excel</legend>
             <p>
               Seleccione primero la carrera, sede, cuatrimestre y moneda. Use la hoja GENERAL con
               los encabezados institucionales en la fila 4. La vista previa no registra datos; debe
@@ -501,53 +505,57 @@ export default function FormularioMateriales({
             )}
           </fieldset>
         )}
-        <datalist id="mc-unidades">
-          {['Unidad', 'Metro', 'Caja', 'Paquete', 'Litro', 'Kilogramo', 'Juego', 'Rollo'].map(
-            (u) => (
-              <option key={u} value={u} />
-            )
-          )}
-        </datalist>
-        <div className="mc-cabecera mc-seccion">
-          <div>
-            <h3>Partidas de materiales</h3>
-            <p>Los precios son estimados. Los campos con * son obligatorios.</p>
-          </div>
-          <button
-            type="button"
-            className="btn btn-secundario"
-            onClick={agregar}
-            disabled={ocupado || partidas.length >= 100}
-          >
-            <Plus size={17} /> Agregar material
-          </button>
-        </div>
-        {partidas.map((p, i) => (
-          <Partida
-            key={p.clave}
-            p={p}
-            indice={i}
-            moneda={alcance.moneda}
-            cambiar={cambiarPartida}
-            quitar={(clave) => setPartidas((ps) => ps.filter((x) => x.clave !== clave))}
-            puedeQuitar={partidas.length > 1}
-            ocupado={ocupado}
-            onError={setError}
-          />
-        ))}
-        <div className="mc-total">
-          <div>
-            <small>{partidas.length} partidas · Total estimado</small>
-            <strong>{dinero(total, alcance.moneda)}</strong>
-          </div>
-          <button
-            type="submit"
-            className="btn btn-primario"
-            disabled={ocupado || (!existente && !completo)}
-          >
-            {ocupado ? 'Procesando…' : existente ? 'Guardar cambios' : 'Guardar borrador'}
-          </button>
-        </div>
+        {(!importarExcel || importado) && (
+          <>
+            <datalist id="mc-unidades">
+              {['Unidad', 'Metro', 'Caja', 'Paquete', 'Litro', 'Kilogramo', 'Juego', 'Rollo'].map(
+                (u) => (
+                  <option key={u} value={u} />
+                )
+              )}
+            </datalist>
+            <div className="mc-cabecera mc-seccion">
+              <div>
+                <h3>Partidas de materiales</h3>
+                <p>Los precios son estimados. Los campos con * son obligatorios.</p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secundario"
+                onClick={agregar}
+                disabled={ocupado || partidas.length >= 100}
+              >
+                <Plus size={17} /> Agregar material
+              </button>
+            </div>
+            {partidas.map((p, i) => (
+              <Partida
+                key={p.clave}
+                p={p}
+                indice={i}
+                moneda={alcance.moneda}
+                cambiar={cambiarPartida}
+                quitar={(clave) => setPartidas((ps) => ps.filter((x) => x.clave !== clave))}
+                puedeQuitar={partidas.length > 1}
+                ocupado={ocupado}
+                onError={setError}
+              />
+            ))}
+            <div className="mc-total">
+              <div>
+                <small>{partidas.length} partidas · Total estimado</small>
+                <strong>{dinero(total, alcance.moneda)}</strong>
+              </div>
+              <button
+                type="submit"
+                className="btn btn-primario"
+                disabled={ocupado || (!existente && !completo)}
+              >
+                {ocupado ? 'Procesando…' : existente ? 'Guardar cambios' : 'Guardar borrador'}
+              </button>
+            </div>
+          </>
+        )}
         {error && (
           <p role="alert" className="mc-mensaje mc-error">
             {error}

@@ -1,4 +1,6 @@
 const express = require('express');
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
 const multer = require('multer');
 const pool = require('../config/database');
 const { verificarToken } = require('../middlewares/authMiddleware');
@@ -96,6 +98,13 @@ router.get('/plantilla', responder(async (req, res) => {
   const datos = alcance(req.query);
   const autorizados = await servicio.verificarAlcance(pool, req.usuario, datos);
   enviarLibro(res, 'Plantilla-materiales-cursos', await excel.plantilla(autorizados, datos.moneda, req.usuario.nombre));
+}));
+// El original institucional se entrega únicamente a usuarios con alcance de solicitud válido.
+router.get('/plantilla-institucional', responder(async (req, res) => {
+  const datos = alcance(req.query);
+  await servicio.verificarAlcance(pool, req.usuario, datos);
+  const archivo = path.join(__dirname, '../assets/plantilla-materiales-cursos.xlsx');
+  enviarLibro(res, 'Insumos para Cursos I Cuatri 2027', await readFile(archivo));
 }));
 router.get('/exportar', responder(async (req, res) => {
   if (!req.accesoMateriales.puede_revisar) throw errorSolicitud('No tiene permisos para consolidar solicitudes para Compras.', 403);

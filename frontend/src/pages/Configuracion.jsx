@@ -9,8 +9,12 @@ import {
   eliminarConfiguracion,
 } from '../services/configuracionService';
 
+import AdministracionMateriales from '../components/materiales/AdministracionMateriales';
+import { useMateriales } from '../components/materiales/useMateriales';
+
 import '../styles/inventario.css';
 import '../styles/configuracion.css';
+import '../styles/materialesCursos.css';
 
 const CATALOGOS = {
   roles: {
@@ -83,7 +87,34 @@ const CATALOGOS = {
   },
 };
 
+const SINGULAR_MATERIALES = {
+  periodos: 'cuatrimestre',
+  carreras: 'carrera',
+  accesos: 'asignación',
+};
+
+const GRUPOS_MENU = [
+  {
+    titulo: 'Inventario',
+    items: ['categorias', 'estados', 'sedes', 'laboratorios'],
+  },
+  {
+    titulo: 'Materiales para cursos',
+    materiales: true,
+    items: [
+      ['periodos', 'Cuatrimestres'],
+      ['carreras', 'Carreras'],
+      ['accesos', 'Accesos'],
+    ],
+  },
+];
+
 export default function Configuracion({ token, soloRoles = false }) {
+  const [seccionMat, setSeccionMat] = useState('');
+  const [recargaMat, setRecargaMat] = useState(0);
+  const [creandoMat, setCreandoMat] = useState(false);
+  const materiales = useMateriales(soloRoles ? '' : token, '/catalogos', recargaMat);
+  const adminMateriales = Boolean(materiales.data?.es_admin);
   const [catalogo, setCatalogo] = useState(soloRoles ? 'roles' : 'categorias');
   const [registros, setRegistros] = useState([]);
   const [sedes, setSedes] = useState([]);
@@ -159,7 +190,14 @@ export default function Configuracion({ token, soloRoles = false }) {
     return () => clearTimeout(temporizador);
   }, [mensaje]);
 
+  function seleccionarMateriales(clave) {
+    setCreandoMat(false);
+    setSeccionMat(clave);
+  }
+
   function cambiarCatalogo(clave) {
+    setCreandoMat(false);
+    setSeccionMat('');
     if (clave === catalogo) return;
 
     setCargando(true);
@@ -291,7 +329,7 @@ export default function Configuracion({ token, soloRoles = false }) {
           <p>
             {soloRoles
               ? 'Cree y organice roles personalizados. Los roles del sistema están protegidos; los permisos de inventario se asignan por usuario.'
-              : 'Administre las categorías, estados, sedes y laboratorios.'}
+              : 'Administre el catálogo del inventario y la configuración de Materiales para cursos.'}
           </p>
         </div>
 
@@ -299,10 +337,12 @@ export default function Configuracion({ token, soloRoles = false }) {
           <button
             type="button"
             className="btn btn-lg btn-icono"
-            aria-label="Actualizar catálogo"
-            title="Actualizar catálogo"
-            disabled={cargando}
-            onClick={() => setRecarga((valor) => valor + 1)}
+            aria-label="Actualizar"
+            title="Actualizar"
+            disabled={seccionMat ? false : cargando}
+            onClick={() =>
+              seccionMat ? setRecargaMat((valor) => valor + 1) : setRecarga((valor) => valor + 1)
+            }
           >
             <RefreshCw size={17} />
           </button>
@@ -310,159 +350,210 @@ export default function Configuracion({ token, soloRoles = false }) {
           <button
             type="button"
             className="btn btn-lg btn-primario"
-            disabled={cargando || Boolean(error)}
-            onClick={() => abrirFormulario()}
+            disabled={seccionMat ? !materiales.data : cargando || Boolean(error)}
+            onClick={() => (seccionMat ? setCreandoMat(true) : abrirFormulario())}
           >
             <Plus size={17} />
-            Agregar {config.singular}
+            Agregar {seccionMat ? SINGULAR_MATERIALES[seccionMat] : config.singular}
           </button>
         </div>
       </div>
 
-      <div className="cfg-pestanas" role="group" aria-label="Catálogos del sistema">
-        {Object.entries(CATALOGOS)
-          .filter(([clave]) => (soloRoles ? clave === 'roles' : clave !== 'roles'))
-          .map(([clave, opcion]) => (
-            <button
-              key={clave}
-              type="button"
-              className={catalogo === clave ? 'activa' : ''}
-              aria-pressed={catalogo === clave}
-              onClick={() => cambiarCatalogo(clave)}
-            >
-              {opcion.nombre}
-            </button>
-          ))}
-      </div>
-
-      {mensaje && <Notificacion tipo="exito">{mensaje}</Notificacion>}
-
-      <section className="inv-contenedor" aria-label={config.nombre}>
-        <div className="inv-barra-filtros">
-          <label className="inv-buscador">
-            <Search size={17} aria-hidden="true" />
-
-            <input
-              type="search"
-              aria-label="Buscar en el catálogo"
-              placeholder="Buscar en el catálogo..."
-              value={busqueda}
-              onChange={(e) => {
-                setBusqueda(e.target.value);
-                setPagina(1);
-              }}
-            />
-          </label>
-
-          {catalogo === 'laboratorios' && (
-            <label className="cfg-filtro-sede">
-              <span className="inv-sr-only">Filtrar laboratorios por sede</span>
-              <select
-                value={filtroSede}
-                disabled={cargando || sedes.length === 0}
-                onChange={(evento) => {
-                  setFiltroSede(evento.target.value);
-                  setPagina(1);
-                }}
+      {soloRoles ? (
+        <div className="cfg-pestanas" role="group" aria-label="Catálogos del sistema">
+          {Object.entries(CATALOGOS)
+            .filter(([clave]) => (soloRoles ? clave === 'roles' : clave !== 'roles'))
+            .map(([clave, opcion]) => (
+              <button
+                key={clave}
+                type="button"
+                className={catalogo === clave ? 'activa' : ''}
+                aria-pressed={catalogo === clave}
+                onClick={() => cambiarCatalogo(clave)}
               >
-                <option value="">Todas las sedes</option>
-                {sedes.map((sede) => (
-                  <option key={sede.id_sede} value={String(sede.id_sede)}>
-                    {sede.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
+                {opcion.nombre}
+              </button>
+            ))}
+        </div>
+      ) : null}
+
+      <div className={soloRoles ? undefined : 'cfg-disposicion'}>
+        {!soloRoles && (
+          <nav className="cfg-menu" aria-label="Secciones de configuración">
+            {GRUPOS_MENU.filter((grupo) => !grupo.materiales || adminMateriales).map((grupo) => (
+              <div className="cfg-menu-grupo" key={grupo.titulo}>
+                <p className="cfg-menu-titulo">{grupo.titulo}</p>
+                {grupo.items.map((item) => {
+                  const [clave, nombre] = grupo.materiales ? item : [item, CATALOGOS[item].nombre];
+                  const activa = grupo.materiales
+                    ? seccionMat === clave
+                    : !seccionMat && catalogo === clave;
+                  return (
+                    <button
+                      key={clave}
+                      type="button"
+                      className={activa ? 'activa' : ''}
+                      aria-current={activa ? 'page' : undefined}
+                      onClick={() =>
+                        grupo.materiales ? seleccionarMateriales(clave) : cambiarCatalogo(clave)
+                      }
+                    >
+                      {nombre}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        )}
+        <div className="cfg-contenido">
+          {seccionMat && adminMateriales ? (
+            <div className="mc-pagina cfg-materiales">
+              <AdministracionMateriales
+                key={seccionMat}
+                token={token}
+                catalogos={materiales.data}
+                seccion={seccionMat}
+                creando={creandoMat}
+                alCerrarCreacion={() => setCreandoMat(false)}
+                recargaExterna={recargaMat}
+                recargarCatalogos={() => setRecargaMat((n) => n + 1)}
+              />
+            </div>
+          ) : (
+            <>
+              {mensaje && <Notificacion tipo="exito">{mensaje}</Notificacion>}
+
+              <section className="inv-contenedor" aria-label={config.nombre}>
+                <div className="inv-barra-filtros">
+                  <label className="inv-buscador">
+                    <Search size={17} aria-hidden="true" />
+
+                    <input
+                      type="search"
+                      aria-label="Buscar en el catálogo"
+                      placeholder="Buscar en el catálogo..."
+                      value={busqueda}
+                      onChange={(e) => {
+                        setBusqueda(e.target.value);
+                        setPagina(1);
+                      }}
+                    />
+                  </label>
+
+                  {catalogo === 'laboratorios' && (
+                    <label className="cfg-filtro-sede">
+                      <span className="inv-sr-only">Filtrar laboratorios por sede</span>
+                      <select
+                        value={filtroSede}
+                        disabled={cargando || sedes.length === 0}
+                        onChange={(evento) => {
+                          setFiltroSede(evento.target.value);
+                          setPagina(1);
+                        }}
+                      >
+                        <option value="">Todas las sedes</option>
+                        {sedes.map((sede) => (
+                          <option key={sede.id_sede} value={String(sede.id_sede)}>
+                            {sede.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
+
+                {error ? (
+                  <Notificacion tipo="error">
+                    <span>{error}</span>
+                  </Notificacion>
+                ) : cargando ? (
+                  <div className="cfg-mensaje" role="status">
+                    Cargando catálogo...
+                  </div>
+                ) : (
+                  <>
+                    <div className="inv-tabla-contenedor">
+                      <table className="inv-tabla">
+                        <thead>
+                          <tr>
+                            {config.columnas.map(({ campo, titulo }) => (
+                              <th key={campo} scope="col">
+                                {titulo}
+                              </th>
+                            ))}
+
+                            <th scope="col" className="cfg-columna-acciones">
+                              Acciones
+                            </th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {visibles.length === 0 ? (
+                            <tr>
+                              <td colSpan={config.columnas.length + 1} className="cfg-vacio">
+                                No se encontraron registros.
+                              </td>
+                            </tr>
+                          ) : (
+                            visibles.map((registro) => (
+                              <tr key={registro[config.id]}>
+                                {config.columnas.map(({ campo }) => (
+                                  <td key={campo}>{registro[campo] ?? 'Sin información'}</td>
+                                ))}
+
+                                <td className="cfg-columna-acciones">
+                                  <div className="cfg-acciones-fila">
+                                    <button
+                                      type="button"
+                                      className="cfg-icono"
+                                      title="Editar"
+                                      disabled={registro.protegido === true}
+                                      aria-label={`Editar ${registro.nombre}`}
+                                      onClick={() => abrirFormulario(registro)}
+                                    >
+                                      <Pencil size={16} />
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      className="cfg-icono cfg-icono-rojo"
+                                      title="Eliminar"
+                                      disabled={registro.protegido === true}
+                                      aria-label={`Eliminar ${registro.nombre}`}
+                                      onClick={() => abrirEliminacion(registro)}
+                                    >
+                                      <Trash2 size={16} />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <Paginacion
+                      pagina={paginaActual}
+                      total={total}
+                      limite={limite}
+                      singular="registro"
+                      plural="registros"
+                      onCambiar={setPagina}
+                      onCambiarLimite={(valor) => {
+                        setLimite(valor);
+                        setPagina(1);
+                      }}
+                    />
+                  </>
+                )}
+              </section>
+            </>
           )}
         </div>
-
-        {error ? (
-          <Notificacion tipo="error">
-            <span>{error}</span>
-          </Notificacion>
-        ) : cargando ? (
-          <div className="cfg-mensaje" role="status">
-            Cargando catálogo...
-          </div>
-        ) : (
-          <>
-            <div className="inv-tabla-contenedor">
-              <table className="inv-tabla">
-                <thead>
-                  <tr>
-                    {config.columnas.map(({ campo, titulo }) => (
-                      <th key={campo} scope="col">
-                        {titulo}
-                      </th>
-                    ))}
-
-                    <th scope="col" className="cfg-columna-acciones">
-                      Acciones
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {visibles.length === 0 ? (
-                    <tr>
-                      <td colSpan={config.columnas.length + 1} className="cfg-vacio">
-                        No se encontraron registros.
-                      </td>
-                    </tr>
-                  ) : (
-                    visibles.map((registro) => (
-                      <tr key={registro[config.id]}>
-                        {config.columnas.map(({ campo }) => (
-                          <td key={campo}>{registro[campo] ?? 'Sin información'}</td>
-                        ))}
-
-                        <td className="cfg-columna-acciones">
-                          <div className="cfg-acciones-fila">
-                            <button
-                              type="button"
-                              className="cfg-icono"
-                              title="Editar"
-                              disabled={registro.protegido === true}
-                              aria-label={`Editar ${registro.nombre}`}
-                              onClick={() => abrirFormulario(registro)}
-                            >
-                              <Pencil size={16} />
-                            </button>
-
-                            <button
-                              type="button"
-                              className="cfg-icono cfg-icono-rojo"
-                              title="Eliminar"
-                              disabled={registro.protegido === true}
-                              aria-label={`Eliminar ${registro.nombre}`}
-                              onClick={() => abrirEliminacion(registro)}
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <Paginacion
-              pagina={paginaActual}
-              total={total}
-              limite={limite}
-              singular="registro"
-              plural="registros"
-              onCambiar={setPagina}
-              onCambiarLimite={(valor) => {
-                setLimite(valor);
-                setPagina(1);
-              }}
-            />
-          </>
-        )}
-      </section>
+      </div>
 
       <dialog
         ref={dialogoRef}

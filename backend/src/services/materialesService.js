@@ -107,7 +107,8 @@ function filtros(usuario, query, soloRevisar = false) {
 
 async function listar(usuario, query) {
   const pagina = query.pagina ? entero(query.pagina, 'Página', 1000000) : 1;
-  const limite = 15;
+  const limite = query.limite === undefined ? 10 : entero(query.limite, 'Límite', 50);
+  if (![10, 20, 50].includes(limite)) throw errorSolicitud('Límite no válido. Seleccione 10, 20 o 50.');
   const { valores, donde } = filtros(usuario, query);
   return transaccion(async (cliente) => {
     const cantidad = await cliente.query(`SELECT count(*)::integer AS total ${JOINS} ${donde}`, valores);
